@@ -234,10 +234,12 @@ export function createStreamScreenMethods05() {
           }
         );
         if (torboxStream?.id) {
+          console.info("[Nuvio fork] TorBox auto-play match:", torboxStream.id, torboxStream.name || torboxStream.title || "");
           this.autoPlayAttempted = true;
           void this.playStream(torboxStream.id, { autoSelected: true });
           return;
         }
+        console.info("[Nuvio fork] TorBox auto-play: no match in", this.streams.length, "streams");
       }
       // Android may reuse a remembered group before the search timeout, including
       // MANUAL mode. An explicit manualSelection route above always wins.
