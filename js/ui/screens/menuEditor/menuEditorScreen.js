@@ -47,6 +47,7 @@ export const MenuEditorScreen = {
   confirmDeleteId: null,
   installedAddons: [],
   onClickBound: null,
+  dialogKeyInterceptor: null,
 
   async mount() {
     this.container = document.getElementById("menuEditor");
@@ -359,6 +360,9 @@ export const MenuEditorScreen = {
           input.setSelectionRange(length, length);
         } catch (_) {}
       }
+      this.bindDialogKeyInterceptor();
+    } else {
+      this.unbindDialogKeyInterceptor();
     }
   },
 
@@ -568,7 +572,90 @@ export const MenuEditorScreen = {
       SidebarMenuStore.updateMenu(this.detailMenuId, { label: value });
     }
     this.dialog = null;
+    this.unbindDialogKeyInterceptor();
     this.render();
+  },
+
+  // Backspace (8) is a global Back key on every Nuvio platform adapter and is
+  // intercepted by the focus engine at document capture, before the focused
+  // input can delete a character. While the rename dialog is open, a window
+  // capture listener runs even earlier and turns Backspace/Delete into plain
+  // text editing.
+  bindDialogKeyInterceptor() {
+    if (this.dialogKeyInterceptor) {
+      return;
+    }
+    this.dialogKeyInterceptor = (event) => {
+      if (!this.dialog) {
+        return;
+      }
+      const code = Number(event?.keyCode || 0);
+      if (code !== 8 && code !== 46) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      this.handleDialogTextDelete(code === 46);
+    };
+    window.addEventListener("keydown", this.dialogKeyInterceptor, true);
+  },
+
+  unbindDialogKeyInterceptor() {
+    if (!this.dialogKeyInterceptor) {
+      return;
+    }
+    window.removeEventListener("keydown", this.dialogKeyInterceptor, true);
+    this.dialogKeyInterceptor = null;
+  },
+
+  handleDialogTextDelete(forward) {
+    const input = this.container?.querySelector(".menu-editor-dialog-input");
+    if (!input) {
+      return;
+    }
+    const value = String(input.value || "");
+    let start = input.selectionStart;
+    let end = input.selectionEnd;
+    if (start == null || end == null) {
+      start = value.length;
+      end = value.length;
+    }
+    let next = value;
+    let pos = start;
+    if (start !== end) {
+      next = value.slice(0, start) + value.slice(end);
+      pos = start;
+    } else if (forward && start < value.length) {
+      next = value.slice(0, start) + value.slice(start + 1);
+      pos = start;
+    } else if (!forward && start > 0) {
+      next = value.slice(0, start - 1) + value.slice(start);
+      pos = start - 1;
+    } else {
+      return;
+    }
+    input.value = next;
+    try {
+      input.setSelectionRange(pos, pos);
+    } catch (_) {}
+  },
+
+  // Remote Back / Esc reach the focus engine before this screen's keydown:
+  // consume them here so Back walks the editor views (and cancels the rename
+  // dialog) instead of leaving the screen.
+  consumeBackRequest() {
+    if (this.dialog) {
+      this.dialog = null;
+      this.unbindDialogKeyInterceptor();
+      this.render();
+      return true;
+    }
+    if (this.view !== "list") {
+      this.goBack();
+      return true;
+    }
+    return false;
   },
 
   goBack() {
@@ -619,7 +706,9 @@ export const MenuEditorScreen = {
     const isLeft = code === 37 || key === "ArrowLeft";
     const isRight = code === 39 || key === "ArrowRight";
     const isEnter = code === 13 || key === "Enter";
-    const isBack = code === 8 || code === 27 || code === 461 || code === 10009 || key === "Escape";
+    // Backspace/Back (8) never reaches here: the focus engine (or the dialog
+    // interceptor) handles it first, via consumeBackRequest() when no dialog.
+    const isBack = code === 27 || code === 461 || code === 10009 || key === "Escape";
 
     if (this.dialog) {
       if (isEnter) {
@@ -670,6 +759,7 @@ export const MenuEditorScreen = {
     }
     this.onClickBound = null;
     this.dialog = null;
+    this.unbindDialogKeyInterceptor();
     ScreenUtils.hide(this.container);
   }
 };
