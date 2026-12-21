@@ -105,6 +105,15 @@ export const MenuEditorScreen = {
           : t("menu_editor_value_hidden", "Hidden")
       });
     });
+    rows.push({ header: true, title: t("menu_editor_section_home", "Home") });
+    rows.push({
+      action: "toggleCollectionRows",
+      title: t("menu_editor_action_collection_rows", "Collection rows"),
+      value:
+        config.showCollectionRows !== false
+          ? t("menu_editor_value_shown", "Shown")
+          : t("menu_editor_value_hidden", "Hidden")
+    });
     rows.push({ header: true, title: t("menu_editor_section_menus", "Custom menus") });
     rows.push({
       action: "addMenu",
@@ -412,6 +421,11 @@ export const MenuEditorScreen = {
       case "toggleBase": {
         const config = SidebarMenuStore.get();
         SidebarMenuStore.setBaseVisibility(value, config.baseVisibility[value] === false);
+        break;
+      }
+      case "toggleCollectionRows": {
+        const current = SidebarMenuStore.get();
+        SidebarMenuStore.setConfig({ showCollectionRows: current.showCollectionRows === false });
         break;
       }
       case "addMenu": {

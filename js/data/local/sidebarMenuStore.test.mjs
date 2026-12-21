@@ -171,6 +171,23 @@ test("normalizeSidebarMenuConfig repairs junk input", () => {
   assert.equal(normalizeSidebarMenuConfig(null).menus.length, 0);
 });
 
+test("showCollectionRows defaults to visible and only an explicit false hides rows", () => {
+  SidebarMenuStore.reset();
+  assert.equal(SidebarMenuStore.get().showCollectionRows, true, "collections visible by default");
+
+  SidebarMenuStore.setConfig({ showCollectionRows: false });
+  assert.equal(SidebarMenuStore.get().showCollectionRows, false, "toggle persists");
+
+  SidebarMenuStore.setConfig({ showCollectionRows: "yes" });
+  assert.equal(SidebarMenuStore.get().showCollectionRows, true, "junk values fall back to visible");
+
+  assert.equal(
+    normalizeSidebarMenuConfig({ showCollectionRows: false }).showCollectionRows,
+    false,
+    "normalize keeps an explicit false"
+  );
+});
+
 test("menus are isolated per profile", () => {
   SidebarMenuStore.reset();
   SidebarMenuStore.reset({ profileId: "2" });

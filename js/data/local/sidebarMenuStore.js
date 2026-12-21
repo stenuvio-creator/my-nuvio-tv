@@ -46,7 +46,9 @@ const DEFAULTS = {
   schemaVersion: SIDEBAR_MENU_SCHEMA_VERSION,
   baseVisibility: { ...DEFAULT_BASE_VISIBILITY },
   order: [],
-  menus: []
+  menus: [],
+  // Master switch for Collections folder rows on Home and menu pages.
+  showCollectionRows: true
 };
 
 function isPlainObject(value) {
@@ -178,7 +180,9 @@ export function normalizeSidebarMenuConfig(value = {}) {
     schemaVersion: SIDEBAR_MENU_SCHEMA_VERSION,
     baseVisibility: normalizeBaseVisibility(source.baseVisibility),
     order: normalizeOrder(source.order, menus),
-    menus
+    menus,
+    // Only an explicit false hides the Collections rows.
+    showCollectionRows: source.showCollectionRows !== false
   };
 }
 

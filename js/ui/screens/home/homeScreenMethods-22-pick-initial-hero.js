@@ -1,4 +1,5 @@
 import * as internals from "./homeScreenContext.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 
 export function createHomeScreenMethods22() {
   const {
@@ -114,9 +115,15 @@ export function createHomeScreenMethods22() {
       return fetchedRows;
     },
     sortAndFilterRows(rows = [], collections = []) {
-      const collectionRows = (Array.isArray(collections) ? collections : [])
-        .map((collection) => buildCollectionHomeRow(collection))
-        .filter((row) => Array.isArray(row?.result?.data?.items) && row.result.data.items.length);
+      // The menu editor's Collections switch hides folder rows on Home and on
+      // every menu page: collectionRows stays empty, and the filter below also
+      // drops collection rows restored from a snapshot or a merge.
+      const showCollectionRows = SidebarMenuStore.get().showCollectionRows !== false;
+      const collectionRows = showCollectionRows
+        ? (Array.isArray(collections) ? collections : [])
+            .map((collection) => buildCollectionHomeRow(collection))
+            .filter((row) => Array.isArray(row?.result?.data?.items) && row.result.data.items.length)
+        : [];
       const catalogRows = (Array.isArray(rows) ? rows : []).filter((row) => row?.rowKind !== "collection");
       const rowMap = new Map([...catalogRows, ...collectionRows].map((row) => [row.homeCatalogKey, row]));
       const allKeys = Array.from(rowMap.keys());
