@@ -69,3 +69,61 @@ test("disabled TorBox configuration and empty lists return null", () => {
   assert.equal(selectTorboxAutoPlayStream([]), null);
   assert.equal(selectTorboxAutoPlayStream(null), null);
 });
+
+const TORBOX_ADDON_URL =
+  "https://torrentio.strem.fun/providers=yts|sort=qualitysize|debridprovider=TorBox|debridapikey=SECRET/movie.json";
+
+test("matches a direct link from a TorBox-configured add-on without any Nuvio key", () => {
+  const addonLink = {
+    id: "tb1",
+    addonBaseUrl: TORBOX_ADDON_URL,
+    url: "https://torrentio.strem.fun/debrid/abc/video.mkv",
+    description: "Movie.2024.1080p.WEB-DL 👤 12 💾 1.81 GB ⚙️ TPB"
+  };
+  const picked = selectTorboxAutoPlayStream([addonLink], {
+    torboxConfigured: false,
+    torboxAddonUrls: [TORBOX_ADDON_URL]
+  });
+  assert.equal(picked?.id, "tb1", "size comes from the free-text description");
+});
+
+test("free-text size over the cap is excluded, unknown size stays excluded", () => {
+  const bigText = {
+    id: "big",
+    addonBaseUrl: TORBOX_ADDON_URL,
+    url: "https://torrentio.strem.fun/debrid/x/video.mkv",
+    description: "💾 40 GB"
+  };
+  assert.equal(
+    selectTorboxAutoPlayStream([bigText], {
+      torboxConfigured: false,
+      torboxAddonUrls: [TORBOX_ADDON_URL]
+    }),
+    null,
+    "40 GB text size fails the 30 GB cap"
+  );
+  const noSize = {
+    id: "nosize",
+    addonBaseUrl: TORBOX_ADDON_URL,
+    url: "https://torrentio.strem.fun/debrid/y/video.mkv",
+    description: "No size info here"
+  };
+  assert.equal(
+    selectTorboxAutoPlayStream([noSize], {
+      torboxConfigured: false,
+      torboxAddonUrls: [TORBOX_ADDON_URL]
+    }),
+    null,
+    "unknown size is never guessed"
+  );
+});
+
+test("a stream explicitly marked with sourceProviderId torbox matches without configuration", () => {
+  const marked = {
+    id: "marked",
+    sourceProviderId: "torbox",
+    url: "https://easy.example/dl/video.mp4",
+    behaviorHints: { videoSize: 2 * GB }
+  };
+  assert.equal(selectTorboxAutoPlayStream([marked])?.id, "marked");
+});

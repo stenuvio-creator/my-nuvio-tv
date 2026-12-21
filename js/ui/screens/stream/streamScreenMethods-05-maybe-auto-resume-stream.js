@@ -226,11 +226,19 @@ export function createStreamScreenMethods05() {
       // so next-episode continuity is untouched. Without a match the normal
       // engine / manual picker decides as before.
       if (allLoaded && this.streams.length && !preferredBingeGroup) {
+        // TorBox can live in Nuvio's debrid settings OR inside the add-on's own
+        // install URL (Torrentio |debridprovider=TorBox|, EasyStream configs).
+        const torboxAddonUrls = new Set(
+          (addonRepository.getCachedInstalledAddons() || [])
+            .map((addon) => String(addon?.baseUrl || ""))
+            .filter((url) => /torbox/i.test(url))
+        );
         const torboxStream = selectTorboxAutoPlayStream(
           this.getFilteredStreams().filter((stream) => !stream.partyShared),
           {
             maxBytes: TORBOX_AUTO_PLAY_MAX_BYTES,
-            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim())
+            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim()),
+            torboxAddonUrls
           }
         );
         if (torboxStream?.id) {
@@ -239,7 +247,13 @@ export function createStreamScreenMethods05() {
           void this.playStream(torboxStream.id, { autoSelected: true });
           return;
         }
-        console.info("[Nuvio fork] TorBox auto-play: no match in", this.streams.length, "streams");
+        console.info(
+          "[Nuvio fork] TorBox auto-play: no match in",
+          this.streams.length,
+          "streams (torbox addons:",
+          torboxAddonUrls.size,
+          ")"
+        );
       }
       // Android may reuse a remembered group before the search timeout, including
       // MANUAL mode. An explicit manualSelection route above always wins.
