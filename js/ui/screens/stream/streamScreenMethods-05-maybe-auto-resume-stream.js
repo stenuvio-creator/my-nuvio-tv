@@ -220,6 +220,25 @@ export function createStreamScreenMethods05() {
           ? StreamPreferencesStore.getLatestForContent(this.params?.itemId)
           : null;
       const preferredBingeGroup = String(savedPreference?.bingeGroup || "").trim();
+      // Fork rule: pressing Play jumps straight to the first TorBox-routed
+      // stream under 30 GB (in picker order), regardless of the
+      // streamAutoPlayMode gate below. A remembered binge group keeps priority
+      // so next-episode continuity is untouched. Without a match the normal
+      // engine / manual picker decides as before.
+      if (allLoaded && this.streams.length && !preferredBingeGroup) {
+        const torboxStream = selectTorboxAutoPlayStream(
+          this.getFilteredStreams().filter((stream) => !stream.partyShared),
+          {
+            maxBytes: TORBOX_AUTO_PLAY_MAX_BYTES,
+            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim())
+          }
+        );
+        if (torboxStream?.id) {
+          this.autoPlayAttempted = true;
+          void this.playStream(torboxStream.id, { autoSelected: true });
+          return;
+        }
+      }
       // Android may reuse a remembered group before the search timeout, including
       // MANUAL mode. An explicit manualSelection route above always wins.
       const autoPlayMode = String(settings.streamAutoPlayMode || "MANUAL").toUpperCase();
@@ -238,23 +257,6 @@ export function createStreamScreenMethods05() {
           }
         }
         return;
-      }
-      // Fork rule: pressing Play jumps straight to the first TorBox-routed
-      // stream under 30 GB (in the order the picker shows them). Without a
-      // match the normal engine / manual picker below decides as before.
-      if (allLoaded) {
-        const torboxStream = selectTorboxAutoPlayStream(
-          this.getFilteredStreams().filter((stream) => !stream.partyShared),
-          {
-            maxBytes: TORBOX_AUTO_PLAY_MAX_BYTES,
-            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim())
-          }
-        );
-        if (torboxStream?.id) {
-          this.autoPlayAttempted = true;
-          void this.playStream(torboxStream.id, { autoSelected: true });
-          return;
-        }
       }
       const waitingForSelectionWindow = !allLoaded && !this.autoPlaySelectionReady;
       if (waitingForSelectionWindow && !preferredBingeGroup) return;
