@@ -311,7 +311,11 @@ export function createHomeScreenMethods03() {
       this.deferredContinueWatchingFocusTimer = setTimeout(
         () => {
           this.deferredContinueWatchingFocusTimer = null;
-          if (Router.getCurrent() !== "home" || !target.isConnected || this.getCurrentFocusedNode() !== target) {
+          if (
+            (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
+            !target.isConnected ||
+            this.getCurrentFocusedNode() !== target
+          ) {
             return;
           }
           this.scheduleModernHeroUpdate(target);

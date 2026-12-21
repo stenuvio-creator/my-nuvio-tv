@@ -69,7 +69,7 @@ export function ensureHeroMdbListRatings() {
       if (
         !result?.ratings ||
         this.heroMdbListRequest !== request ||
-        Router.getCurrent() !== "home" ||
+        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
         this.homeLoadToken !== request.loadToken ||
         ProfileManager.getActiveProfileId() !== profile ||
         identity(this.heroItem) !== key ||

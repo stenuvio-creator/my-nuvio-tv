@@ -1,0 +1,157 @@
+/* Menu editor (Settings > Layout > Custom menus) */
+.menu-editor-screen {
+  position: absolute;
+  inset: 0;
+  padding: 64px 90px 48px;
+  display: flex;
+  flex-direction: column;
+  color: #f5f5f5;
+  background: transparent;
+}
+
+.menu-editor-topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.menu-editor-topbar h1 {
+  font-size: 42px;
+  font-weight: 700;
+}
+
+.menu-editor-back {
+  font-size: 22px;
+  opacity: 0.75;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.menu-editor-back.focused {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+  outline: 3px solid #ffffff;
+}
+
+.menu-editor-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 1200px;
+  padding-bottom: 40px;
+}
+
+.menu-editor-header {
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+  margin: 26px 0 10px;
+}
+
+.menu-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 22px;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font-size: 26px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-editor-row.muted {
+  opacity: 0.55;
+  background: transparent;
+}
+
+.menu-editor-row.danger {
+  background: rgba(220, 60, 60, 0.35);
+}
+
+.menu-editor-row.focused {
+  background: rgba(255, 255, 255, 0.18);
+  outline: 4px solid #ffffff;
+}
+
+.menu-editor-row-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.menu-editor-row-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.menu-editor-row-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-editor-row-hint {
+  font-size: 18px;
+  opacity: 0.55;
+}
+
+.menu-editor-row-value {
+  font-size: 22px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.menu-editor-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.menu-editor-dialog {
+  width: 720px;
+  padding: 34px 40px;
+  border-radius: 14px;
+  background: #17181c;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+
+.menu-editor-dialog-title {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.menu-editor-dialog-input {
+  width: 100%;
+  font-size: 30px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  outline: none;
+}
+
+.menu-editor-dialog-input.focused,
+.menu-editor-dialog-input:focus {
+  border-color: #ffffff;
+}
+
+.menu-editor-dialog-hint {
+  margin-top: 16px;
+  font-size: 20px;
+  opacity: 0.65;
+}

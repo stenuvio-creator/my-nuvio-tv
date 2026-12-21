@@ -311,7 +311,7 @@ export function createHomeScreenMethods28() {
         timer = setTimeout(
           () => {
             timer = 0;
-            if (!track.isConnected || Router.getCurrent() !== "home") {
+            if (!track.isConnected || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
               return;
             }
             const firstCard = track.querySelector(".home-continue-card:not(.home-continue-card-loading)");

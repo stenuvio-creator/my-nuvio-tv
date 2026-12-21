@@ -1,3 +1,5 @@
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 import { nextShuffleVisit } from "../../../core/player/episodeShuffle.js";
 import * as internals from "./homeScreenContext.js";
 
@@ -89,6 +91,13 @@ export function createHomeScreenMethods20() {
         this.hasLoadedOnce = false;
         this.hasAppliedInitialContinueWatchingFocus = false;
         this.sidebarProfile = null;
+        this.savedFocusStates = {};
+      }
+      // Custom menu pages never reuse rows loaded for a different target (the
+      // stock Home tab or another menu): a menu id change forces the cold path.
+      if (getActiveMenuId() !== String(this.loadedMenuId || "")) {
+        this.hasLoadedOnce = false;
+        this.hasAppliedInitialContinueWatchingFocus = false;
         this.savedFocusStates = {};
       }
       if (returnFocusState?.layoutMode) {
@@ -226,7 +235,13 @@ export function createHomeScreenMethods20() {
       this.watchedTitleIds = new Set();
       this.continueWatchingDisplay = readContinueWatchingDisplaySnapshot(watchProgressRepository.getContinueWatchingSourceKey());
       this.continueWatchingHydratedFromSnapshot = Boolean(this.continueWatchingDisplay.length);
-      const continueWatchingEnabled = this.layoutPrefs?.continueWatchingEnabled !== false;
+      const activeCwMenuId = getActiveMenuId();
+      const menuContinueWatchingAllowed = !activeCwMenuId || SidebarMenuStore.getMenu(activeCwMenuId)?.includeContinueWatching !== false;
+      if (!menuContinueWatchingAllowed) {
+        this.continueWatchingDisplay = [];
+        this.continueWatchingHydratedFromSnapshot = false;
+      }
+      const continueWatchingEnabled = this.layoutPrefs?.continueWatchingEnabled !== false && menuContinueWatchingAllowed;
       this.continueWatchingInitialResolved = !continueWatchingEnabled || this.continueWatchingHydratedFromSnapshot;
       // Keep a focusable CW row in the first Home paint while the cold source is
       // being resolved. This mirrors Android's stable initial presentation and
@@ -243,10 +258,13 @@ export function createHomeScreenMethods20() {
       // snapshot above is the first paint; keep the route and remote navigation
       // responsive while the existing progressive loader fills the rows.
       const loadToken = this.homeLoadToken;
+      // The cold path below loads rows for this exact route target; remember it
+      // so a later mount only reuses rows when the target is unchanged.
+      this.loadedMenuId = getActiveMenuId();
       this.scheduleInitialHomeLoadTimeout(loadToken);
       void this.loadData({ background: false })
         .then(() => {
-          if (loadToken !== this.homeLoadToken || Router.getCurrent() !== "home") {
+          if (loadToken !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           if (this.homeBackgroundRefreshPending) {
@@ -265,7 +283,7 @@ export function createHomeScreenMethods20() {
           });
         })
         .catch((error) => {
-          if (loadToken !== this.homeLoadToken || Router.getCurrent() !== "home") {
+          if (loadToken !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           this.releaseInitialHomeLoading({ force: true });
@@ -294,7 +312,7 @@ export function createHomeScreenMethods20() {
         token !== this.homeLoadToken ||
         requestId !== this.watchedTitleProjectionRequestId ||
         this.watchedItems !== baseWatchedItems ||
-        Router.getCurrent() !== "home"
+        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
       ) {
         return;
       }

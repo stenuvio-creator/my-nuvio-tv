@@ -1,3 +1,4 @@
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
 import * as internals from "./homeScreenContext.js";
 import { getHomeTrackScrollLeft } from "./homeRowWindow.js";
 
@@ -15,7 +16,10 @@ export function createHomeScreenMethods01() {
 
   return {
     getRouteStateKey() {
-      return "home";
+      // Per-menu route state: back/restore must not share one slot across the
+      // stock Home tab and each custom menu page.
+      const menuId = getActiveMenuId();
+      return menuId ? `menu:${menuId}` : "home";
     },
     captureRouteState() {
       return this.captureCurrentContentFocusState() || this.captureCurrentFocusState();
@@ -230,7 +234,7 @@ export function createHomeScreenMethods01() {
           completed ||
           restoreToken !== this.homeReturnFocusRestoreToken ||
           this.hasUserInteractedSinceHomePaint ||
-          Router.getCurrent() !== "home"
+          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
         ) {
           return;
         }

@@ -29,6 +29,7 @@ import { FolderDetailScreen } from "../screens/collection/folderDetailScreen.js"
 import { CollectionsScreen } from "../screens/collection/collectionsScreen.js";
 import { CollectionEditorScreen } from "../screens/collection/collectionEditorScreen.js";
 import { PartyScreen } from "../screens/party/partyScreen.js";
+import { MenuEditorScreen } from "../screens/menuEditor/menuEditorScreen.js";
 import { Platform } from "../../platform/index.js";
 import { TizenCapabilities } from "../../platform/tizen/tizenCapabilities.js";
 import { markBootTiming } from "../../core/diagnostics/bootTiming.js";
@@ -178,6 +179,9 @@ Object.assign(Router, {
   pendingPostPlayNavigation: null,
   routes: {
     home: HomeScreen,
+    // Custom sidebar menu pages reuse the Home screen (rows filtered by the
+    // menu's addon selection, params.menuId picks the menu).
+    menu: HomeScreen,
     player: createPlayerRoute(),
     account: AccountScreen,
     authQrSignIn: AuthQrSignInScreen,
@@ -208,6 +212,7 @@ Object.assign(Router, {
     folderDetail: FolderDetailScreen,
     collections: CollectionsScreen,
     collectionEditor: CollectionEditorScreen,
+    menuEditor: MenuEditorScreen,
     watchParty: PartyScreen
   },
   ...createRouterMethods01(),

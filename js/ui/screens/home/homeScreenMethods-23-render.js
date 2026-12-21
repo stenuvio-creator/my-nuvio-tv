@@ -1,3 +1,5 @@
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 import { posterLabelsEnabledForLayout } from "../../../data/local/layoutPreferences.js";
 import { ensureHeroMdbListRatings } from "./homeHeroMdbListLoad.js";
 import * as internals from "./homeScreenContext.js";
@@ -82,7 +84,10 @@ export function createHomeScreenMethods23() {
         this.heroItem = heroItem;
       }
       const modernCarouselHasContent = this.layoutMode === "modern" && Boolean(this.rows?.length || this.continueWatchingDisplay?.length);
-      const showHeroSection = (modernCarouselHasContent || Boolean(this.layoutPrefs?.heroSectionEnabled)) && Boolean(heroItem);
+      const activeHeroMenuId = getActiveMenuId();
+      const menuHeroAllowed = !activeHeroMenuId || SidebarMenuStore.getMenu(activeHeroMenuId)?.includeHero !== false;
+      const showHeroSection =
+        menuHeroAllowed && (modernCarouselHasContent || Boolean(this.layoutPrefs?.heroSectionEnabled)) && Boolean(heroItem);
       const modernLandscapePostersEnabled = this.layoutMode === "modern" && Boolean(this.layoutPrefs?.modernLandscapePostersEnabled);
       const modernLandscapeLayoutClass = modernLandscapePostersEnabled ? " home-modern-landscape-posters" : "";
       const modernHeroFullScreenBackdropClass =
@@ -280,7 +285,7 @@ export function createHomeScreenMethods23() {
       const nextMarkup = `
           <div class="home-shell home-screen-shell ${layoutClass}"${sizingStyle ? ` style="${escapeAttribute(sizingStyle)}"` : ""}>
             ${renderRootSidebar({
-              selectedRoute: "home",
+              selectedRoute: getActiveMenuId() ? "menu" : "home",
               profile: this.sidebarProfile,
               layout: this.layoutPrefs,
               expanded: Boolean(this.sidebarExpanded),
@@ -400,7 +405,7 @@ export function createHomeScreenMethods23() {
         this.teardownContinueWatchingProgressiveRendering();
         this.invalidateNavigationModel();
         bindRootSidebarEvents(this.container, {
-          currentRoute: "home",
+          currentRoute: getActiveMenuId() ? "menu" : "home",
           onSelectedAction: () => this.closeSidebarToContent(),
           onExpandSidebar: () => this.openSidebar()
         });

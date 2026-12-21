@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 import { HomeCatalogSettingsSyncService } from "../../../core/profile/homeCatalogSettingsSyncService.js";
+import { Router } from "../../navigation/routerState.js";
 
 export function registerLayoutActions(model) {
   const { HomeCatalogStore, LayoutPreferences, PlayerSettingsStore, HOME_LAYOUT_OPTIONS, t } = internals;
@@ -34,6 +35,7 @@ export function registerLayoutActions(model) {
     });
   });
 
+  this.actionMap.set("layout:menuEditor", () => Router.navigate("menuEditor"));
   this.actionMap.set("layout:collapseSidebar", () => {
     LayoutPreferences.set({ collapseSidebar: !LayoutPreferences.get().collapseSidebar });
   });

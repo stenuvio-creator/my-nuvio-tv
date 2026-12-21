@@ -155,7 +155,10 @@ export function createHomeScreenMethods15() {
     },
     scheduleModernSidebarPillAutoCollapse({ restart = false } = {}) {
       const shouldSchedule = Boolean(
-        this.layoutPrefs?.modernSidebar && !this.sidebarExpanded && !this.pillIconOnly && Router.getCurrent() === "home"
+        this.layoutPrefs?.modernSidebar &&
+        !this.sidebarExpanded &&
+        !this.pillIconOnly &&
+        (Router.getCurrent() === "home" || Router.getCurrent() === "menu")
       );
       if (!shouldSchedule) {
         this.cancelModernSidebarPillAutoCollapse();
@@ -169,7 +172,7 @@ export function createHomeScreenMethods15() {
         this.modernSidebarPillAutoCollapseTimer = null;
         const shell = this.container?.querySelector(".modern-sidebar-shell");
         if (
-          Router.getCurrent() !== "home" ||
+          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
           !this.layoutPrefs?.modernSidebar ||
           this.sidebarExpanded ||
           !shell ||

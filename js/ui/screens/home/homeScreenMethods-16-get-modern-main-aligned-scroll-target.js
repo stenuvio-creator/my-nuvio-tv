@@ -108,7 +108,7 @@ export function createHomeScreenMethods16() {
       const state = this.modernCameraFollowState || null;
       this.modernCameraFollowTimer = null;
       this.modernCameraFollowState = null;
-      if (!state || Router.getCurrent() !== "home" || this.layoutMode !== "modern") {
+      if (!state || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") || this.layoutMode !== "modern") {
         return;
       }
       if (state.deferred) {
@@ -285,7 +285,7 @@ export function createHomeScreenMethods16() {
       }
       this.homeViewportFocusSyncTimer = setTimeout(() => {
         this.homeViewportFocusSyncTimer = null;
-        if (Router.getCurrent() !== "home") {
+        if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
           return;
         }
         this.syncMainFocusToViewport({ suppressFlows: true });

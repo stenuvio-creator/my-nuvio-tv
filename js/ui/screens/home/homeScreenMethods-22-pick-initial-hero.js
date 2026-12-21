@@ -175,7 +175,7 @@ export function createHomeScreenMethods22() {
               if (result?.status !== "success") {
                 return null;
               }
-              if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+              if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
                 return null;
               }
               const updatedRow = { ...row, result };
@@ -190,7 +190,7 @@ export function createHomeScreenMethods22() {
               return updatedRow;
             })
           );
-          if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+          if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           settled

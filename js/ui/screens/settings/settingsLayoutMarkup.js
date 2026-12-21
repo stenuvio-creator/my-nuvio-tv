@@ -1,4 +1,5 @@
 import { renderCustomPosterSettings } from "./settingsCustomPosterSection.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
@@ -173,6 +174,7 @@ export function renderLayoutMarkup(model) {
         `;
 
   const discoverEnabled = layout.discoverLocation !== "off";
+  const menuCount = SidebarMenuStore.get().menus.length;
   const sidebarBody = `
           <div class="settings-stack">
             ${this.renderToggleRow({
@@ -228,6 +230,12 @@ export function renderLayoutMarkup(model) {
               title: t("layout_hide_calendar"),
               subtitle: t("layout_hide_calendar_sub"),
               checked: Boolean(layout.hideCalendar)
+            })}
+            ${this.renderActionRow({
+              focusKey: "layout:menuEditor",
+              title: t("layout_custom_menus", {}, "Custom menus"),
+              subtitle: t("layout_custom_menus_sub", {}, "Build pages that group your addons"),
+              value: String(menuCount)
             })}
           </div>
         `;

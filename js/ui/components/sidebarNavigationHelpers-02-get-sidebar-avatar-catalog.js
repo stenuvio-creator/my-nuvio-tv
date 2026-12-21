@@ -97,6 +97,16 @@ export function activateLegacySidebarAction(action, currentRoute = "") {
   if (!target) {
     return;
   }
+  if (target.route === "menu") {
+    const menuId = String(target.menuId || "");
+    const onSameMenu = currentRoute === "menu" && String(Router.currentParams?.menuId || "") === menuId;
+    if (onSameMenu) {
+      Router.getCurrentScreen()?.onSidebarReselect?.();
+      return;
+    }
+    Router.navigate("menu", { menuId });
+    return;
+  }
   if (target.route === currentRoute) {
     // Re-selecting the tab you are already on. Let the screen react, e.g. Home
     // scrolls back to the top, matching the Android TV app.
@@ -107,7 +117,15 @@ export function activateLegacySidebarAction(action, currentRoute = "") {
 }
 
 export function isSelectedSidebarAction(action, selectedRoute = "") {
-  return getItemForAction(action)?.route === String(selectedRoute || "");
+  const target = getItemForAction(action);
+  if (!target || target.route !== String(selectedRoute || "")) {
+    return false;
+  }
+  if (target.route === "menu") {
+    // Every menu shares the "menu" route: selection is per params.menuId.
+    return String(Router.currentParams?.menuId || "") === String(target.menuId || "");
+  }
+  return true;
 }
 
 export function renderLegacySidebar({ selectedRoute = "home", profile = null, layout = {}, expanded = false } = {}) {

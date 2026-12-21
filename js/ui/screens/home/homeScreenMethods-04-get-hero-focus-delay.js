@@ -1,4 +1,6 @@
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
 import * as internals from "./homeScreenContext.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 import {
   CW_RELEASE_REFRESH_MARGIN_MS,
   CW_RELEASE_REFRESH_MAX_WAIT_MS,
@@ -147,7 +149,7 @@ export function createHomeScreenMethods04() {
         return;
       }
       const guard = globalThis.NuvioBootGuard;
-      if (guard?.isSplashVisible() && !guard.isActive() && Router.getCurrent() === "home") {
+      if (guard?.isSplashVisible() && !guard.isActive() && (Router.getCurrent() === "home" || Router.getCurrent() === "menu")) {
         guard.ready();
       }
       this.isInitialHomeLoading = false;
@@ -157,7 +159,11 @@ export function createHomeScreenMethods04() {
       this.cancelInitialHomeLoadTimeout();
       this.initialHomeLoadTimeout = setTimeout(() => {
         this.initialHomeLoadTimeout = null;
-        if (loadToken !== this.homeLoadToken || Router.getCurrent() !== "home" || !this.isInitialHomeLoading) {
+        if (
+          loadToken !== this.homeLoadToken ||
+          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
+          !this.isInitialHomeLoading
+        ) {
           return;
         }
         // Match Android's stable Home gate: a slow or incomplete startup must
@@ -172,7 +178,7 @@ export function createHomeScreenMethods04() {
       this.navModel = null;
     },
     requestRender(options = {}) {
-      if (!this.container || Router.getCurrent() !== "home") {
+      if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
         return;
       }
       const delayMs = Math.max(0, Number(options?.delayMs || 0));
@@ -199,7 +205,7 @@ export function createHomeScreenMethods04() {
       }
       this.homeRenderFrame = requestAnimationFrame(() => {
         this.homeRenderFrame = null;
-        if (!this.container || Router.getCurrent() !== "home") {
+        if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
           return;
         }
         if (this.shouldDeferHomeRenderForInput()) {
@@ -277,7 +283,7 @@ export function createHomeScreenMethods04() {
             this.scheduleContinueWatchingReleaseRefresh();
             return;
           }
-          if (Router.getCurrent() !== "home") {
+          if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
             // Home loads Continue Watching again when it is shown.
             return;
           }
@@ -289,7 +295,11 @@ export function createHomeScreenMethods04() {
       );
     },
     refreshHomeContinueWatchingAfterSync() {
-      if (Router.getCurrent() !== "home" || this.homeBackgroundRefreshPending || this.homeBackgroundRefreshPromise) {
+      if (
+        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
+        this.homeBackgroundRefreshPending ||
+        this.homeBackgroundRefreshPromise
+      ) {
         return Promise.resolve(false);
       }
       if (!this.hasLoadedOnce || this.isInitialHomeLoading || !this.continueWatchingInitialResolved) {
@@ -339,7 +349,7 @@ export function createHomeScreenMethods04() {
           if (this.homeContinueWatchingSyncRefreshPromise === refreshPromise) {
             this.homeContinueWatchingSyncRefreshPromise = null;
           }
-          if (this.homeContinueWatchingSyncRefreshPending && Router.getCurrent() === "home") {
+          if (this.homeContinueWatchingSyncRefreshPending && (Router.getCurrent() === "home" || Router.getCurrent() === "menu")) {
             this.maybeStartPendingHomeBackgroundRefresh();
           }
         });
@@ -362,7 +372,7 @@ export function createHomeScreenMethods04() {
       if (this.homeSimklRewatchRefreshTimer) return;
       this.homeSimklRewatchRefreshTimer = setTimeout(() => {
         this.homeSimklRewatchRefreshTimer = null;
-        if (Router.getCurrent() !== "home") return;
+        if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") return;
         void this.refreshHomeContinueWatchingAfterSync().catch((error) => {
           console.warn("Continue Watching rewatch refresh failed", error);
         });
@@ -370,7 +380,7 @@ export function createHomeScreenMethods04() {
     },
     async refreshHomeCatalogsIfStale({ reason = "catalogs-stale" } = {}) {
       if (
-        Router.getCurrent() !== "home" ||
+        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
         !this.hasLoadedOnce ||
         this.isInitialHomeLoading ||
         !this.continueWatchingInitialResolved ||
@@ -407,7 +417,7 @@ export function createHomeScreenMethods04() {
         const addons = await addonRepository.getInstalledAddons({ cacheOnly: true });
         if (
           token !== this.homeLoadToken ||
-          Router.getCurrent() !== "home" ||
+          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
           this.homeBackgroundRefreshPending ||
           profileId !== String(ProfileManager.getActiveProfileId() || "")
         ) {
@@ -473,7 +483,7 @@ export function createHomeScreenMethods04() {
         });
         if (
           token !== this.homeLoadToken ||
-          Router.getCurrent() !== "home" ||
+          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
           this.homeBackgroundRefreshPending ||
           profileId !== String(ProfileManager.getActiveProfileId() || "")
         ) {
@@ -531,7 +541,13 @@ export function createHomeScreenMethods04() {
         addonRepository.getAddonEnabledStates(),
         addons,
         HomeCatalogStore.get(),
-        CollectionsStore.get()
+        CollectionsStore.get(),
+        // Menu pages load a different addon subset: the active menu id and its
+        // config are part of the inputs so a menu change triggers a reload.
+        (() => {
+          const menuId = getActiveMenuId();
+          return menuId ? ["menu", menuId, SidebarMenuStore.getMenu(menuId)] : ["home"];
+        })()
       ]);
     },
     async refreshHomeAfterRouteReturn({ preserveReturnState = true, reason = "route-return" } = {}) {
@@ -550,7 +566,7 @@ export function createHomeScreenMethods04() {
           resolve();
         }, HOME_ROUTE_RETURN_SETTLE_MS);
       });
-      if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+      if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
         return false;
       }
       // Android retains Home's rows on resume. Rebuild only for changed inputs
@@ -569,7 +585,7 @@ export function createHomeScreenMethods04() {
           .then((profile) => {
             if (
               token === this.homeLoadToken &&
-              Router.getCurrent() === "home" &&
+              (Router.getCurrent() === "home" || Router.getCurrent() === "menu") &&
               profile &&
               buildSidebarProfileSignature(profile) !== buildSidebarProfileSignature(this.sidebarProfile)
             ) {
@@ -585,7 +601,7 @@ export function createHomeScreenMethods04() {
       }
       this.unsubscribeStartupSyncPullCompleted = StartupSyncService.subscribeToPullCompleted(
         ({ profileId, changedHomeInputs, source } = {}) => {
-          if (Router.getCurrent() !== "home") {
+          if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
             return;
           }
           const activeProfileId = String(ProfileManager.getActiveProfileId() || "");
@@ -634,7 +650,7 @@ export function createHomeScreenMethods04() {
     ensureAddonManifestSubscriptions() {
       if (!this.unsubscribeAddonManifestChanges) {
         this.unsubscribeAddonManifestChanges = addonRepository.onManifestCacheChanged(() => {
-          if (Router.getCurrent() !== "home") {
+          if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
             return;
           }
           void this.requestHomeBackgroundRefresh({
@@ -647,7 +663,7 @@ export function createHomeScreenMethods04() {
       }
       if (!this.unsubscribeInstalledAddonChanges) {
         this.unsubscribeInstalledAddonChanges = addonRepository.onInstalledAddonsChanged(() => {
-          if (Router.getCurrent() !== "home") {
+          if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
             return;
           }
           void this.requestHomeBackgroundRefresh({
@@ -688,7 +704,7 @@ export function createHomeScreenMethods04() {
       let refreshPromise = null;
       refreshPromise = (async () => {
         let didRefresh = false;
-        while (this.homeBackgroundRefreshPending && Router.getCurrent() === "home") {
+        while (this.homeBackgroundRefreshPending && (Router.getCurrent() === "home" || Router.getCurrent() === "menu")) {
           const shouldPreserveReturnState = Boolean(this.homeBackgroundRefreshPreserveReturnState);
           const refreshReason = this.homeBackgroundRefreshReason;
           this.homeBackgroundRefreshPending = false;

@@ -33,7 +33,7 @@ export function createHomeScreenMethods29() {
         const scheduleLiveTrackCatchUp = (delayMs = 0) => {
           setTimeout(
             () => {
-              if (Router.getCurrent() !== "home") {
+              if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
                 return;
               }
               const liveTrack = this.getNavigationRowSection(rowKey)?.querySelector?.(".home-track") || null;
@@ -225,7 +225,7 @@ export function createHomeScreenMethods29() {
         let visibleCardCount = 1;
         const runWhenIdle = () => {
           scrollTimer = 0;
-          if (!track.isConnected || Router.getCurrent() !== "home") {
+          if (!track.isConnected || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           if (
@@ -255,7 +255,7 @@ export function createHomeScreenMethods29() {
           prefetchTimer = setTimeout(
             () => {
               prefetchTimer = 0;
-              if (!track.isConnected || Router.getCurrent() !== "home") {
+              if (!track.isConnected || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
                 pendingPrefetchContext = null;
                 return;
               }

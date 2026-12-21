@@ -14,6 +14,10 @@ import { getTvRuntimePerformanceProfile } from "../../platform/tvRuntimePerforma
 
 import { BoundedCache } from "../../core/util/boundedCache.js";
 
+import { SidebarMenuStore, getVisibleSidebarMenuEntries } from "../../data/local/sidebarMenuStore.js";
+
+import { getSidebarMenuIcon } from "./sidebarMenuIcons.js";
+
 export const ROOT_SIDEBAR_ITEMS = [
   {
     action: "gotoHome",
@@ -70,12 +74,49 @@ export const DISCOVER_SIDEBAR_ITEM = {
   iconName: "explore"
 };
 
+// Sidebar item for a user-configured menu page (route "menu", params.menuId).
+function buildCustomMenuItem(menu) {
+  const icon = getSidebarMenuIcon(menu?.icon);
+  return {
+    action: `gotoMenu:${menu.id}`,
+    route: "menu",
+    menuId: menu.id,
+    // labelKey is not a real i18n entry: itemLabel() falls back to `label`,
+    // which holds the user-provided menu name.
+    labelKey: `sidebar.menu.${menu.id}`,
+    label: menu.label,
+    iconType: "svg",
+    viewBox: icon.viewBox,
+    iconMarkup: icon.markup
+  };
+}
+
 export function sidebarItems(layout = {}) {
-  const items = layout?.hideCalendar ? ROOT_SIDEBAR_ITEMS.filter((item) => item.action !== "gotoCalendar") : ROOT_SIDEBAR_ITEMS;
-  if (String(layout?.discoverLocation || "in_search") !== "in_sidebar") {
-    return items;
+  const entries = getVisibleSidebarMenuEntries(SidebarMenuStore.get());
+  const discoverVisible = entries.some((entry) => entry.kind === "base" && entry.action === "gotoDiscover");
+  const items = [];
+  entries.forEach((entry) => {
+    if (entry.kind === "menu") {
+      items.push(buildCustomMenuItem(entry.menu));
+      return;
+    }
+    if (entry.action === "gotoDiscover") {
+      // Discover keeps its legacy slot (right after Search) when it lives in
+      // the sidebar; otherwise it renders inside the Search screen only.
+      return;
+    }
+    if (entry.action === "gotoCalendar" && layout?.hideCalendar) {
+      return;
+    }
+    const item = ROOT_SIDEBAR_ITEMS.find((candidate) => candidate.action === entry.action);
+    if (item) {
+      items.push(item);
+    }
+  });
+  if (discoverVisible && String(layout?.discoverLocation || "in_search") === "in_sidebar") {
+    items.splice(Math.min(2, items.length), 0, DISCOVER_SIDEBAR_ITEM);
   }
-  return [items[0], items[1], DISCOVER_SIDEBAR_ITEM, ...items.slice(2)];
+  return items;
 }
 
 export const sidebarAvatarCatalogPromises = new Map();
@@ -253,11 +294,29 @@ export function scheduleRootSidebarTextFit(container) {
 }
 
 export function getSelectedItem(routeName = "") {
-  return [...ROOT_SIDEBAR_ITEMS, DISCOVER_SIDEBAR_ITEM].find((item) => item.route === String(routeName || "")) || ROOT_SIDEBAR_ITEMS[0];
+  const route = String(routeName || "");
+  const items = sidebarItems({});
+  if (route === "menu") {
+    const menuId = String(Router.currentParams?.menuId || "");
+    const menuMatch = items.find((item) => item.menuId && item.menuId === menuId);
+    if (menuMatch) {
+      return menuMatch;
+    }
+  }
+  return (
+    items.find((item) => item.route === route) ||
+    [...ROOT_SIDEBAR_ITEMS, DISCOVER_SIDEBAR_ITEM].find((item) => item.route === route) ||
+    ROOT_SIDEBAR_ITEMS[0]
+  );
 }
 
 export function getItemForAction(action = "") {
-  return [...ROOT_SIDEBAR_ITEMS, DISCOVER_SIDEBAR_ITEM].find((item) => item.action === String(action || "")) || null;
+  const normalized = String(action || "");
+  if (normalized.startsWith("gotoMenu:")) {
+    const menuId = normalized.slice("gotoMenu:".length);
+    return sidebarItems({}).find((item) => item.menuId === menuId) || null;
+  }
+  return [...ROOT_SIDEBAR_ITEMS, DISCOVER_SIDEBAR_ITEM].find((item) => item.action === normalized) || null;
 }
 
 export function getModernSidebarPresentation(selectedRoute = "") {

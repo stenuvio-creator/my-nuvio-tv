@@ -15,6 +15,7 @@ const APP_SHELL = `
     <div id="folderDetail" class="screen"></div>
     <div id="collections" class="screen"></div>
     <div id="collectionEditor" class="screen"></div>
+    <div id="menuEditor" class="screen"></div>
     <div id="library" class="screen"></div>
     <div id="calendar" class="screen"></div>
     <div id="search" class="screen"></div>

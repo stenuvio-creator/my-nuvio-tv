@@ -363,7 +363,11 @@ export function createHomeScreenMethods24() {
         candidateRows.push({ row, isFocusedRow, images: pendingImages });
       });
       if (!candidateRows.length) {
-        if (!isHorizontalOnlyPass && getTvRuntimePerformanceProfile().isTvRuntime && Router.getCurrent() === "home") {
+        if (
+          !isHorizontalOnlyPass &&
+          getTvRuntimePerformanceProfile().isTvRuntime &&
+          (Router.getCurrent() === "home" || Router.getCurrent() === "menu")
+        ) {
           this.scheduleHomeLazyImageEviction(anchorNode);
         }
         return;
@@ -500,7 +504,11 @@ export function createHomeScreenMethods24() {
       // not only when focus moves, so a row-change gate left artwork behind.
       // The sweep measures rows rather than images, which keeps it cheap enough
       // for the D-pad hot path.
-      if (!isHorizontalOnlyPass && getTvRuntimePerformanceProfile().isTvRuntime && Router.getCurrent() === "home") {
+      if (
+        !isHorizontalOnlyPass &&
+        getTvRuntimePerformanceProfile().isTvRuntime &&
+        (Router.getCurrent() === "home" || Router.getCurrent() === "menu")
+      ) {
         this.scheduleHomeLazyImageEviction(anchorNode);
       }
       if (isActiveDpadStepping) {
@@ -515,7 +523,7 @@ export function createHomeScreenMethods24() {
             return;
           }
           this.homeLazyImageQuietPrefetchTimer = null;
-          if (!this.container || Router.getCurrent() !== "home") {
+          if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           this.scheduleHomeLazyImageHydration(this.getCurrentFocusedNode?.() || anchorNode, {
@@ -525,7 +533,7 @@ export function createHomeScreenMethods24() {
         };
         const onQuietPrefetch = () => {
           this.homeLazyImageQuietPrefetchTimer = null;
-          if (!this.container || Router.getCurrent() !== "home") {
+          if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           scheduleQuietPrefetch();
@@ -647,7 +655,7 @@ export function createHomeScreenMethods24() {
       const token = this.homeLoadToken;
       this.homeLazyImageEvictTimer = setTimeout(() => {
         this.homeLazyImageEvictTimer = null;
-        if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+        if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
           return;
         }
         this.evictDistantHomeLazyImages(this.getCurrentFocusedNode?.() || anchorNode);
@@ -657,7 +665,7 @@ export function createHomeScreenMethods24() {
         this.homeLazyImageEvictMaxTimer = setTimeout(
           () => {
             this.homeLazyImageEvictMaxTimer = null;
-            if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
               return;
             }
             this.evictDistantHomeLazyImages(this.getCurrentFocusedNode?.() || anchorNode);

@@ -459,7 +459,7 @@ export function createHomeScreenMethods19() {
       const delayMs = Math.max(MODERN_HOME_CONSTANTS.verticalScrollSettlePollMs, paceQuietRemainingMs);
       this.homeViewportSettleHydrationTimer = setTimeout(() => {
         this.homeViewportSettleHydrationTimer = null;
-        if (!this.container || Router.getCurrent() !== "home") {
+        if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
           return;
         }
         const retryLastInputAt = Number(this.lastHomeInputAt || 0);

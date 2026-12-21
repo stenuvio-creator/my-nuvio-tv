@@ -1,6 +1,8 @@
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
 import * as internals from "./homeScreenContext.js";
 import { startHomeContinueWatchingLoad } from "./homeContinueWatchingLoad.js";
 import { HomeCatalogSnapshotStore, buildHomeCatalogSnapshotKey } from "../../../data/local/homeCatalogSnapshotStore.js";
+import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 
 const SNAPSHOT_READ_TIMEOUT_MS = 500;
 const SNAPSHOT_WRITE_INTERVAL_MS = 60 * 1000;
@@ -84,7 +86,7 @@ export function createHomeScreenMethods21() {
       const nextUpSeedOptions = getContinueWatchingNextUpSeedOptions();
       const watchedItemsPromise = watchedItemsRepository.getAll(2000).catch(() => []);
       watchedItemsPromise.then((watchedItems) => {
-        if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+        if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
           return;
         }
         this.watchedItems = Array.isArray(watchedItems) ? watchedItems : [];
@@ -120,23 +122,33 @@ export function createHomeScreenMethods21() {
       // slow addon or Trakt call never blocks catalog rows. The section paints
       // from the cached snapshot when available, or raw progress before enrichment.
 
-      startHomeContinueWatchingLoad.call(this, {
-        token,
-        watchedItemsPromise,
-        progressAllPromise,
-        recentProgressPromise,
-        progressErrors,
-        continueWatchingSourceKey,
-        continueWatchingSource,
-        startupSyncPendingAtLoad,
-        startupSyncPullPromiseAtLoad,
-        nextUpSeedOptions,
-        prefs,
-        background,
-        preserveHomeReturnState,
-        suppressContinueWatchingLoading,
-        hasExistingContinueWatchingDisplay
-      });
+      const activeMenuForCw = getActiveMenuId();
+      const menuContinueWatchingAllowed = !activeMenuForCw || SidebarMenuStore.getMenu(activeMenuForCw)?.includeContinueWatching !== false;
+      if (menuContinueWatchingAllowed) {
+        startHomeContinueWatchingLoad.call(this, {
+          token,
+          watchedItemsPromise,
+          progressAllPromise,
+          recentProgressPromise,
+          progressErrors,
+          continueWatchingSourceKey,
+          continueWatchingSource,
+          startupSyncPendingAtLoad,
+          startupSyncPullPromiseAtLoad,
+          nextUpSeedOptions,
+          prefs,
+          background,
+          preserveHomeReturnState,
+          suppressContinueWatchingLoading,
+          hasExistingContinueWatchingDisplay
+        });
+      } else {
+        // The menu page turned Continue Watching off: never populate it.
+        this.continueWatchingDisplay = [];
+        this.continueWatchingLoading = false;
+        this.continueWatchingInitialResolved = true;
+        this.continueWatchingHydratedFromSnapshot = false;
+      }
 
       const addons = refreshManifests
         ? await addonRepository.getInstalledAddons({
@@ -193,15 +205,50 @@ export function createHomeScreenMethods21() {
         });
       }
 
+      // A custom menu page only renders the addons selected for that page,
+      // restricted further to the catalogs configured per addon entry. An
+      // empty selection means "every installed addon" so a fresh menu starts
+      // as a full copy of Home.
+      const activeMenuId = getActiveMenuId();
+      let menuScopedDescriptors = uniqueCatalogDescriptors;
+      if (activeMenuId) {
+        const menu = SidebarMenuStore.getMenu(activeMenuId);
+        const selectedEntries = (menu?.addons || []).filter((entry) => entry.enabled !== false);
+        if (selectedEntries.length) {
+          const menuEntriesByUrl = new Map(selectedEntries.map((entry) => [String(entry.url || ""), entry]));
+          menuScopedDescriptors = uniqueCatalogDescriptors.filter((descriptor) => {
+            const entry = menuEntriesByUrl.get(String(descriptor?.addonBaseUrl || ""));
+            if (!entry) {
+              return false;
+            }
+            if (
+              Array.isArray(entry.catalogIds) &&
+              entry.catalogIds.length &&
+              !entry.catalogIds.includes(String(descriptor?.catalogId || ""))
+            ) {
+              return false;
+            }
+            return true;
+          });
+          if (HOME_PERF_DEBUG) {
+            logHomePerf("menuCatalogFilter", {
+              menuId: activeMenuId,
+              before: uniqueCatalogDescriptors.length,
+              after: menuScopedDescriptors.length
+            });
+          }
+        }
+      }
+
       // Seed missing order keys from manifest order before progressive requests
       // can add rows in network-completion order.
       HomeCatalogStore.ensureOrderKeys(
-        uniqueCatalogDescriptors.map((catalog) => buildCatalogOrderKey(catalog.addonId, catalog.type, catalog.catalogId))
+        menuScopedDescriptors.map((catalog) => buildCatalogOrderKey(catalog.addonId, catalog.type, catalog.catalogId))
       );
       const routeInputSignature = this.buildHomeRouteInputSignature(addons);
       const homeCatalogSnapshotKey = buildHomeCatalogSnapshotKey({
         profileId: ProfileManager.getActiveProfileId(),
-        addonDescriptors: uniqueCatalogDescriptors,
+        addonDescriptors: menuScopedDescriptors,
         homeCatalogPrefs: HomeCatalogStore.get()
       });
       this.homeCatalogSnapshotKey = homeCatalogSnapshotKey;
@@ -209,7 +256,7 @@ export function createHomeScreenMethods21() {
       // Disabled rows are dropped by sortAndFilterRows anyway. Skip them here
       // and follow the saved Home order, so the first batch holds the rows the
       // user sees first.
-      const homeCatalogDescriptors = selectHomeCatalogDescriptorsToLoad(uniqueCatalogDescriptors, HomeCatalogStore.get());
+      const homeCatalogDescriptors = selectHomeCatalogDescriptorsToLoad(menuScopedDescriptors, HomeCatalogStore.get());
       const initialCatalogLoad = this.getInitialCatalogLoadCount();
       const initialDescriptors = homeCatalogDescriptors.slice(0, initialCatalogLoad);
       const deferredDescriptors = homeCatalogDescriptors.slice(initialCatalogLoad);
@@ -218,7 +265,7 @@ export function createHomeScreenMethods21() {
       const initialRowsPromise = this.fetchCatalogRows(initialDescriptors, {
         allowLoading: true,
         onRow: (row) => {
-          if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+          if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
             return;
           }
           // Progressive first paint exists for a cold load with nothing on screen.
@@ -252,7 +299,12 @@ export function createHomeScreenMethods21() {
           readSnapshotWithTimeout({ key: homeCatalogSnapshotKey }),
           initialRowsPromise.then(() => null).catch(() => null)
         ]);
-        if (cachedRows?.length && token === this.homeLoadToken && Router.getCurrent() === "home" && !this.hasLoadedOnce) {
+        if (
+          cachedRows?.length &&
+          token === this.homeLoadToken &&
+          (Router.getCurrent() === "home" || Router.getCurrent() === "menu") &&
+          !this.hasLoadedOnce
+        ) {
           this.loadedProfileId = String(ProfileManager.getActiveProfileId() || "");
           this.rows = this.sortAndFilterRows(cachedRows, this.collections);
           this.heroCandidates = uniqueById(this.collectHeroCandidates(this.rows));
@@ -369,7 +421,7 @@ export function createHomeScreenMethods21() {
       });
       const previousSidebarProfileSignature = buildSidebarProfileSignature(this.sidebarProfile);
       sidebarProfilePromise.then((profile) => {
-        if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+        if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
           return;
         }
         if (profile && buildSidebarProfileSignature(profile) !== previousSidebarProfileSignature) {
@@ -386,7 +438,7 @@ export function createHomeScreenMethods21() {
           // Publish completed rows independently; requestBackgroundRender keeps
           // the legacy-TV render delay and navigation deferral in effect.
           onRow: (row) => {
-            if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
               return;
             }
             const combinedByKey = new Map((this.rows || []).map((entry) => [entry.homeCatalogKey, entry]));
@@ -401,7 +453,7 @@ export function createHomeScreenMethods21() {
           }
         })
           .then((extraRows) => {
-            if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
               return;
             }
             this.loadedHomeRouteInputSignature = routeInputSignature;
@@ -427,7 +479,7 @@ export function createHomeScreenMethods21() {
       if (this.layoutMode !== "modern") {
         this.enrichHero(this.heroCandidates[0] || null)
           .then(() => {
-            if (token !== this.homeLoadToken || Router.getCurrent() !== "home") {
+            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
               return;
             }
             this.applyHeroToDom();

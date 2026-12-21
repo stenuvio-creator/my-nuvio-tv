@@ -110,7 +110,7 @@ export function createHomeScreenMethods27() {
         if (
           this.homeLoadToken !== loadToken ||
           (shouldContinue && !shouldContinue()) ||
-          (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home")
+          (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
         ) {
           this._libraryPremiereRefreshAt = 0;
           return;
@@ -160,7 +160,7 @@ export function createHomeScreenMethods27() {
           if (
             this.homeLoadToken !== loadToken ||
             (shouldContinue && !shouldContinue()) ||
-            (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home")
+            (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
           ) {
             return;
           }
@@ -408,7 +408,7 @@ export function createHomeScreenMethods27() {
         if (!(Number.isFinite(resolvedRating) && resolvedRating > 0)) {
           return;
         }
-        const isStillHome = typeof Router?.getCurrent !== "function" || Router.getCurrent() === "home";
+        const isStillHome = typeof Router?.getCurrent !== "function" || Router.getCurrent() === "home" || Router.getCurrent() === "menu";
         if (!isStillHome || this.homeLoadToken !== loadToken) {
           return;
         }

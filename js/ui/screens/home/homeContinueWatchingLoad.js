@@ -49,7 +49,7 @@ export function startHomeContinueWatchingLoad(context) {
     loadGeneration === this.homeContinueWatchingLoadGeneration &&
     watchProgressRepository.getContinueWatchingSourceKey() === continueWatchingSourceKey &&
     (refreshGeneration == null || refreshGeneration === this.homeContinueWatchingSyncRefreshGeneration) &&
-    Router.getCurrent() === "home";
+    (Router.getCurrent() === "home" || Router.getCurrent() === "menu");
   {
     return (async () => {
       const [allProgress, continueWatching] = await Promise.all([progressAllPromise, recentProgressPromise]);
