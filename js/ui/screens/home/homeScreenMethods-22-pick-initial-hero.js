@@ -1,5 +1,6 @@
 import * as internals from "./homeScreenContext.js";
 import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
+import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
 
 export function createHomeScreenMethods22() {
   const {
@@ -115,10 +116,18 @@ export function createHomeScreenMethods22() {
       return fetchedRows;
     },
     sortAndFilterRows(rows = [], collections = []) {
-      // The menu editor's Collections switch hides folder rows on Home and on
-      // every menu page: collectionRows stays empty, and the filter below also
-      // drops collection rows restored from a snapshot or a merge.
-      const showCollectionRows = SidebarMenuStore.get().showCollectionRows !== false;
+      // The Collections switch works at two levels: the global flag drives the
+      // stock Home tab, a menu page overrides it with its own tri-state value
+      // (null = inherit). sortAndFilterRows is the single choke point every
+      // Home/menu row assignment goes through, so one gate hides the folder
+      // rows everywhere, including snapshot restores and background merges.
+      const menuConfig = SidebarMenuStore.get();
+      const activeMenuId = getActiveMenuId();
+      const activeMenu = activeMenuId ? SidebarMenuStore.getMenu(activeMenuId) : null;
+      const showCollectionRows =
+        activeMenu && activeMenu.showCollectionRows != null
+          ? activeMenu.showCollectionRows !== false
+          : menuConfig.showCollectionRows !== false;
       const collectionRows = showCollectionRows
         ? (Array.isArray(collections) ? collections : [])
             .map((collection) => buildCollectionHomeRow(collection))

@@ -45,6 +45,8 @@ export const MenuEditorScreen = {
   detailMenuId: null,
   dialog: null,
   confirmDeleteId: null,
+  catalogAddonUrl: null,
+  addonsFocusIndex: 0,
   installedAddons: [],
   onClickBound: null,
   dialogKeyInterceptor: null,
@@ -57,6 +59,8 @@ export const MenuEditorScreen = {
     this.detailMenuId = null;
     this.dialog = null;
     this.confirmDeleteId = null;
+    this.catalogAddonUrl = null;
+    this.addonsFocusIndex = 0;
     this.render();
     if (this.onClickBound) {
       this.container.removeEventListener("click", this.onClickBound);
@@ -160,6 +164,11 @@ export const MenuEditorScreen = {
     if (!menu) {
       return [];
     }
+    const globalCollectionsVisible = SidebarMenuStore.get().showCollectionRows !== false;
+    const collectionsVisible =
+      menu.showCollectionRows != null
+        ? menu.showCollectionRows !== false
+        : globalCollectionsVisible;
     const rows = [
       { header: true, title: menu.label },
       {
@@ -193,11 +202,28 @@ export const MenuEditorScreen = {
           : t("menu_editor_value_off", "Off")
       },
       {
+        action: "toggleMenuCollectionRows",
+        title: t("menu_editor_action_collection_rows", "Collection rows"),
+        value: collectionsVisible
+          ? t("menu_editor_value_shown", "Shown")
+          : t("menu_editor_value_hidden", "Hidden")
+      },
+      {
         action: "openAddons",
         title: t("menu_editor_action_addons", "Addons on this page"),
         value: menu.addons.length
           ? String(menu.addons.length)
           : t("menu_editor_value_all_addons", "All")
+      },
+      {
+        action: "moveMenuUp",
+        title: t("menu_editor_action_move_up", "Move up in sidebar"),
+        value: "↑"
+      },
+      {
+        action: "moveMenuDown",
+        title: t("menu_editor_action_move_down", "Move down in sidebar"),
+        value: "↓"
       },
       {
         action: "deleteMenu",
@@ -239,12 +265,60 @@ export const MenuEditorScreen = {
       if (!url) {
         return;
       }
+      const entry = menu.addons.find((item) => item.url === url);
       const checked = explicit ? selectedUrls.has(url) : true;
+      const restrictedRows = entry && Array.isArray(entry.catalogIds) ? entry.catalogIds.length : 0;
       rows.push({
         action: "toggleAddon",
         actionValue: url,
         title: addon.displayName || addon.name || url,
-        value: checked ? "✓" : "–"
+        hint: t("menu_editor_row_catalogs_hint", "Right: rows"),
+        value: checked ? (restrictedRows ? `✓ ${restrictedRows}` : "✓") : "–"
+      });
+    });
+    return rows;
+  },
+
+  buildCatalogRows() {
+    const menu = this.getDetailMenu();
+    const addon = this.installedAddons.find(
+      (candidate) => String(candidate.baseUrl || "") === this.catalogAddonUrl
+    );
+    if (!menu || !addon) {
+      return [];
+    }
+    const url = String(addon.baseUrl || "");
+    const entry = menu.addons.find((item) => item.url === url);
+    const catalogs = (Array.isArray(addon.catalogs) ? addon.catalogs : []).filter((catalog) =>
+      String(catalog?.id || "")
+    );
+    const restricted = Boolean(entry && Array.isArray(entry.catalogIds) && entry.catalogIds.length);
+    const selected = new Set(
+      restricted ? entry.catalogIds.map(String) : catalogs.map((catalog) => String(catalog.id))
+    );
+    const rows = [
+      { header: true, title: addon.displayName || addon.name || url },
+      {
+        action: "resetCatalogs",
+        title: t("menu_editor_action_all_rows", "All rows of this addon"),
+        value: restricted ? t("menu_editor_value_reset", "Reset") : t("menu_editor_value_on", "On")
+      }
+    ];
+    if (!catalogs.length) {
+      rows.push({
+        action: "noop",
+        title: t("menu_editor_no_catalogs", "This addon exposes no rows."),
+        muted: true
+      });
+      return rows;
+    }
+    catalogs.forEach((catalog) => {
+      const id = String(catalog.id);
+      rows.push({
+        action: "toggleCatalog",
+        actionValue: id,
+        title: catalog.name || id,
+        value: selected.has(id) ? "✓" : "–"
       });
     });
     return rows;
@@ -275,6 +349,9 @@ export const MenuEditorScreen = {
     if (this.view === "icons") {
       return this.buildIconRows();
     }
+    if (this.view === "catalogs") {
+      return this.buildCatalogRows();
+    }
     if (this.view === "addons") {
       return this.buildAddonRows();
     }
@@ -290,6 +367,7 @@ export const MenuEditorScreen = {
       list: t("menu_editor_title", "Navigation menus"),
       detail: t("menu_editor_detail_title", "Menu"),
       icons: t("menu_editor_icons_title", "Icon"),
+      catalogs: t("menu_editor_catalogs_title", "Rows"),
       addons: t("menu_editor_addons_title", "Addons")
     };
     let body = "";
@@ -340,11 +418,13 @@ export const MenuEditorScreen = {
       : "";
 
     const backLabel =
-      this.view === "addons" || this.view === "icons"
-        ? t("menu_editor_back_detail", "Back to menu")
-        : this.view === "detail"
-          ? t("menu_editor_back_list", "Back to list")
-          : t("menu_editor_back_settings", "Back");
+      this.view === "catalogs"
+        ? t("menu_editor_back_addons", "Back to addons")
+        : this.view === "addons" || this.view === "icons"
+          ? t("menu_editor_back_detail", "Back to menu")
+          : this.view === "detail"
+            ? t("menu_editor_back_list", "Back to list")
+            : t("menu_editor_back_settings", "Back");
 
     this.container.innerHTML = `
       <main class="menu-editor-screen">
@@ -473,6 +553,55 @@ export const MenuEditorScreen = {
         this.focusIndex = this.detailFocusIndex || 0;
         break;
       }
+      case "toggleMenuCollectionRows": {
+        const menu = this.getDetailMenu();
+        if (menu) {
+          const globalVisible = SidebarMenuStore.get().showCollectionRows !== false;
+          const effective =
+            menu.showCollectionRows != null ? menu.showCollectionRows !== false : globalVisible;
+          SidebarMenuStore.updateMenu(menu.id, { showCollectionRows: !effective });
+        }
+        break;
+      }
+      case "moveMenuUp":
+      case "moveMenuDown": {
+        const menu = this.getDetailMenu();
+        if (menu) {
+          this.swapMenu(menu.id, action === "moveMenuUp" ? -1 : 1);
+        }
+        break;
+      }
+      case "openCatalogs": {
+        const menu = this.getDetailMenu();
+        const url = String(value || "");
+        if (!menu || !url) {
+          break;
+        }
+        this.addonsFocusIndex = this.focusIndex;
+        // Configuring rows implies the addon participates in this page: make
+        // the selection explicit so the empty-means-all rule does not flip.
+        if (!menu.addons.some((item) => item.url === url)) {
+          SidebarMenuStore.updateMenu(menu.id, { addons: [...menu.addons, { url }] });
+        }
+        this.catalogAddonUrl = url;
+        this.view = "catalogs";
+        this.focusIndex = 0;
+        break;
+      }
+      case "resetCatalogs": {
+        const menu = this.getDetailMenu();
+        if (menu && this.catalogAddonUrl) {
+          const url = this.catalogAddonUrl;
+          const addons = menu.addons.map((item) =>
+            item.url === url ? { ...item, catalogIds: [] } : item
+          );
+          SidebarMenuStore.updateMenu(menu.id, { addons });
+        }
+        break;
+      }
+      case "toggleCatalog":
+        this.toggleCatalog(value);
+        break;
       case "toggleMenuVisible": {
         const menu = this.getDetailMenu();
         if (menu) {
@@ -559,17 +688,57 @@ export const MenuEditorScreen = {
     );
   },
 
-  moveMenu(menuId, delta) {
+  toggleCatalog(catalogId) {
+    const menu = this.getDetailMenu();
+    const url = this.catalogAddonUrl;
+    const addon = this.installedAddons.find((candidate) => String(candidate.baseUrl || "") === url);
+    if (!menu || !url || !addon || !catalogId) {
+      return;
+    }
+    const allIds = (Array.isArray(addon.catalogs) ? addon.catalogs : [])
+      .map((catalog) => String(catalog?.id || ""))
+      .filter(Boolean);
+    const entry = menu.addons.find((item) => item.url === url);
+    // An empty catalogIds list means every row: the first uncheck materializes
+    // the full list minus that row (same rule as the addon selection).
+    const current =
+      entry && Array.isArray(entry.catalogIds) && entry.catalogIds.length
+        ? entry.catalogIds.map(String)
+        : [...allIds];
+    let next = current.includes(catalogId)
+      ? current.filter((id) => id !== catalogId)
+      : [...current, catalogId];
+    if (allIds.length && next.length >= allIds.length) {
+      next = [];
+    }
+    const addons = menu.addons.map((item) =>
+      item.url === url ? { ...item, catalogIds: next } : item
+    );
+    SidebarMenuStore.updateMenu(menu.id, { addons });
+  },
+
+  swapMenu(menuId, delta) {
     const refs = buildSidebarMenuEntries(SidebarMenuStore.get()).map((entry) => entry.ref);
     const ref = `menu:${menuId}`;
     const index = refs.indexOf(ref);
     const target = index + delta;
     if (index < 0 || target < 0 || target >= refs.length) {
-      return;
+      return false;
+    }
+    // Settings is pinned to the bottom: a menu can never move past it.
+    if (refs[target] === "gotoSettings") {
+      return false;
     }
     refs.splice(index, 1);
     refs.splice(target, 0, ref);
     SidebarMenuStore.setOrder(refs);
+    return true;
+  },
+
+  moveMenu(menuId, delta) {
+    if (!this.swapMenu(menuId, delta)) {
+      return;
+    }
     this.render();
     const nodes = Array.from(this.container?.querySelectorAll(".focusable") || []);
     const focusTarget = nodes.findIndex((node) => node.dataset.editorMenu === menuId);
@@ -673,6 +842,12 @@ export const MenuEditorScreen = {
   },
 
   goBack() {
+    if (this.view === "catalogs") {
+      this.view = "addons";
+      this.focusIndex = this.addonsFocusIndex || 0;
+      this.render();
+      return;
+    }
     if (this.view === "icons") {
       this.view = "detail";
       this.focusIndex = this.detailFocusIndex || 0;
@@ -753,6 +928,19 @@ export const MenuEditorScreen = {
       }
       if (this.view === "list" && focused.dataset.editorMenu) {
         this.moveMenu(String(focused.dataset.editorMenu), isLeft ? -1 : 1);
+        return;
+      }
+      if (
+        this.view === "addons" &&
+        isRight &&
+        String(focused.dataset.editorAction || "") === "toggleAddon"
+      ) {
+        this.handleAction("openCatalogs", { value: String(focused.dataset.editorValue || "") });
+        return;
+      }
+      if (this.view === "catalogs" && isLeft) {
+        this.goBack();
+        return;
       }
       return;
     }

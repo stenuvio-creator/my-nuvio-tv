@@ -142,6 +142,10 @@ function normalizeMenu(menu) {
     includeHero: menu.includeHero !== false,
     includeContinueWatching: menu.includeContinueWatching !== false,
     filterContinueWatching: menu.filterContinueWatching === true,
+    // Tri-state: null inherits the global showCollectionRows switch, true/false
+    // overrides it for this page only.
+    showCollectionRows:
+      menu.showCollectionRows === false ? false : menu.showCollectionRows === true ? true : null,
     addons: normalizeAddonList(menu.addons)
   };
 }

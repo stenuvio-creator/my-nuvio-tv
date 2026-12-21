@@ -65,6 +65,23 @@ test("addMenu normalizes label and icon and appends a visible entry", () => {
 
   const badIcon = SidebarMenuStore.addMenu({ label: "X", icon: "does-not-exist" });
   assert.equal(badIcon.icon, "film", "unknown icon keys fall back to film");
+  assert.equal(badIcon.showCollectionRows, null, "per-menu collections switch inherits global");
+});
+
+test("per-menu showCollectionRows is tri-state and persists explicit values", () => {
+  SidebarMenuStore.reset();
+  const menu = SidebarMenuStore.addMenu({ label: "Sport" });
+  assert.equal(SidebarMenuStore.getMenu(menu.id).showCollectionRows, null, "defaults to inherit");
+
+  SidebarMenuStore.updateMenu(menu.id, { showCollectionRows: false });
+  assert.equal(SidebarMenuStore.getMenu(menu.id).showCollectionRows, false, "explicit hide");
+
+  SidebarMenuStore.updateMenu(menu.id, { showCollectionRows: "x" });
+  assert.equal(
+    SidebarMenuStore.getMenu(menu.id).showCollectionRows,
+    null,
+    "junk resets to inherit"
+  );
 });
 
 test("per-page addon selection keeps order, dedupes and drops url-less entries", () => {
