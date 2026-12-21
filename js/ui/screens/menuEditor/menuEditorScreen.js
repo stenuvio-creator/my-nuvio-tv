@@ -90,6 +90,10 @@ export const MenuEditorScreen = {
     const config = SidebarMenuStore.get();
     rows.push({ header: true, title: t("menu_editor_section_sidebar", "Sidebar items") });
     SIDEBAR_BASE_ACTIONS.forEach((action) => {
+      if (action === "gotoSettings") {
+        // Pinned row added at the very bottom of the list.
+        return;
+      }
       const visible = config.baseVisibility[action] !== false;
       rows.push({
         action: "toggleBase",
@@ -132,6 +136,12 @@ export const MenuEditorScreen = {
         muted: true
       });
     }
+    rows.push({
+      action: "noop",
+      title: baseActionLabel("gotoSettings"),
+      value: t("menu_editor_value_always_last", "Always last"),
+      muted: true
+    });
     return rows;
   },
 
@@ -148,10 +158,10 @@ export const MenuEditorScreen = {
         value: menu.label
       },
       {
-        action: "cycleIcon",
+        action: "openIcons",
         title: t("menu_editor_action_icon", "Icon"),
         icon: menu.icon,
-        value: t("menu_editor_icon_hint", "Left/Right to change")
+        value: menu.icon ? menu.icon.charAt(0).toUpperCase() + menu.icon.slice(1) : ""
       },
       {
         action: "toggleMenuVisible",
@@ -230,9 +240,30 @@ export const MenuEditorScreen = {
     return rows;
   },
 
+  buildIconRows() {
+    const menu = this.getDetailMenu();
+    if (!menu) {
+      return [];
+    }
+    const rows = [{ header: true, title: t("menu_editor_icons_header", "Choose an icon") }];
+    SIDEBAR_MENU_ICON_KEYS.forEach((key) => {
+      rows.push({
+        action: "selectIcon",
+        actionValue: key,
+        icon: key,
+        title: key.charAt(0).toUpperCase() + key.slice(1),
+        value: menu.icon === key ? "✓" : ""
+      });
+    });
+    return rows;
+  },
+
   currentRows() {
     if (this.view === "detail") {
       return this.buildDetailRows();
+    }
+    if (this.view === "icons") {
+      return this.buildIconRows();
     }
     if (this.view === "addons") {
       return this.buildAddonRows();
@@ -248,6 +279,7 @@ export const MenuEditorScreen = {
     const titleByView = {
       list: t("menu_editor_title", "Navigation menus"),
       detail: t("menu_editor_detail_title", "Menu"),
+      icons: t("menu_editor_icons_title", "Icon"),
       addons: t("menu_editor_addons_title", "Addons")
     };
     let body = "";
@@ -298,7 +330,7 @@ export const MenuEditorScreen = {
       : "";
 
     const backLabel =
-      this.view === "addons"
+      this.view === "addons" || this.view === "icons"
         ? t("menu_editor_back_detail", "Back to menu")
         : this.view === "detail"
           ? t("menu_editor_back_list", "Back to list")
@@ -366,7 +398,7 @@ export const MenuEditorScreen = {
 
   // --- actions ------------------------------------------------------------
 
-  handleAction(action, { value = "", menuId = "", step = 1 } = {}) {
+  handleAction(action, { value = "", menuId = "" } = {}) {
     switch (action) {
       case "noop":
         return;
@@ -409,9 +441,20 @@ export const MenuEditorScreen = {
         }
         break;
       }
-      case "cycleIcon":
-        this.cycleIcon(step);
+      case "openIcons":
+        this.detailFocusIndex = this.focusIndex;
+        this.view = "icons";
+        this.focusIndex = 0;
         break;
+      case "selectIcon": {
+        const iconMenu = this.getDetailMenu();
+        if (iconMenu) {
+          SidebarMenuStore.updateMenu(iconMenu.id, { icon: value });
+        }
+        this.view = "detail";
+        this.focusIndex = this.detailFocusIndex || 0;
+        break;
+      }
       case "toggleMenuVisible": {
         const menu = this.getDetailMenu();
         if (menu) {
@@ -469,16 +512,6 @@ export const MenuEditorScreen = {
         return;
     }
     this.render();
-  },
-
-  cycleIcon(step) {
-    const menu = this.getDetailMenu();
-    if (!menu) {
-      return;
-    }
-    const current = SIDEBAR_MENU_ICON_KEYS.indexOf(menu.icon);
-    const next = (current + step + SIDEBAR_MENU_ICON_KEYS.length) % SIDEBAR_MENU_ICON_KEYS.length;
-    SidebarMenuStore.updateMenu(menu.id, { icon: SIDEBAR_MENU_ICON_KEYS[next] });
   },
 
   toggleAddon(url) {
@@ -539,6 +572,12 @@ export const MenuEditorScreen = {
   },
 
   goBack() {
+    if (this.view === "icons") {
+      this.view = "detail";
+      this.focusIndex = this.detailFocusIndex || 0;
+      this.render();
+      return;
+    }
     if (this.view === "addons") {
       this.view = "detail";
       this.focusIndex = 0;
@@ -609,14 +648,8 @@ export const MenuEditorScreen = {
       if (!focused) {
         return;
       }
-      const action = String(focused.dataset.editorAction || "");
       if (this.view === "list" && focused.dataset.editorMenu) {
         this.moveMenu(String(focused.dataset.editorMenu), isLeft ? -1 : 1);
-        return;
-      }
-      if (action === "cycleIcon") {
-        this.focusIndex = Number(focused.dataset.index) || 0;
-        this.handleAction("cycleIcon", { step: isLeft ? -1 : 1 });
       }
       return;
     }

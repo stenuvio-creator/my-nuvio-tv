@@ -91,7 +91,8 @@ function normalizeOptionalLabel(value) {
 function normalizeBaseVisibility(value = {}) {
   const source = isPlainObject(value) ? value : {};
   return SIDEBAR_BASE_ACTIONS.reduce((accumulator, action) => {
-    accumulator[action] = source[action] !== false;
+    // Settings is pinned to the bottom of the sidebar and can never be hidden.
+    accumulator[action] = action === "gotoSettings" ? true : source[action] !== false;
     return accumulator;
   }, {});
 }
@@ -223,6 +224,16 @@ export function buildSidebarMenuEntries(config = {}) {
     entries.push(menuEntry(menu));
   });
 
+  // Settings is pinned to the very bottom of the sidebar (below every custom
+  // menu) and always stays visible, whatever the saved order says.
+  const settingsIndex = entries.findIndex(
+    (entry) => entry.kind === "base" && entry.action === "gotoSettings"
+  );
+  if (settingsIndex >= 0) {
+    const [settings] = entries.splice(settingsIndex, 1);
+    entries.push({ ...settings, visible: true });
+  }
+
   return entries;
 }
 
@@ -288,7 +299,10 @@ export const SidebarMenuStore = {
 
   setBaseVisibility(action, visible, options = {}) {
     const key = String(action || "").trim();
-    if (!SIDEBAR_BASE_ACTIONS.includes(key)) return null;
+    // Settings is always on and always last: its visibility is not editable.
+    if (!SIDEBAR_BASE_ACTIONS.includes(key) || key === "gotoSettings") {
+      return null;
+    }
     return writeConfig(
       (current) => ({
         ...current,

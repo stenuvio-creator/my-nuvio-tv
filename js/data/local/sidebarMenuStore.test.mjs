@@ -21,8 +21,7 @@ const {
   normalizeSidebarMenuConfig,
   buildSidebarMenuEntries,
   getVisibleSidebarMenuEntries,
-  getMenuAddonUrls,
-  SIDEBAR_BASE_ACTIONS
+  getMenuAddonUrls
 } = await import("./sidebarMenuStore.js");
 
 function entryRefs(entries) {
@@ -34,8 +33,9 @@ test("defaults render every base action in source order with no menus", () => {
   const entries = getVisibleSidebarMenuEntries();
   assert.deepEqual(
     entryRefs(entries),
-    [...SIDEBAR_BASE_ACTIONS],
-    "a fresh profile shows the stock sidebar"
+    // Settings is pinned to the bottom of the sidebar.
+    ["gotoHome", "gotoSearch", "gotoLibrary", "gotoCalendar", "gotoDiscover", "gotoSettings"],
+    "a fresh profile shows the stock sidebar with Settings last"
   );
   assert.equal(
     entries.every((entry) => entry.kind === "base"),
@@ -53,7 +53,15 @@ test("addMenu normalizes label and icon and appends a visible entry", () => {
   assert.equal(created.addons.length, 0);
 
   const entries = SidebarMenuStore.getVisibleEntries();
-  assert.equal(entries[entries.length - 1].ref, `menu:${created.id}`);
+  assert.ok(
+    entries.some((entry) => entry.ref === `menu:${created.id}`),
+    "the new menu entry is visible"
+  );
+  assert.equal(
+    entries[entries.length - 1].ref,
+    "gotoSettings",
+    "Settings stays pinned below the new menu"
+  );
 
   const badIcon = SidebarMenuStore.addMenu({ label: "X", icon: "does-not-exist" });
   assert.equal(badIcon.icon, "film", "unknown icon keys fall back to film");
@@ -94,6 +102,16 @@ test("base items can be hidden without losing their order slot", () => {
     null,
     "unknown action rejected"
   );
+  assert.equal(
+    SidebarMenuStore.setBaseVisibility("gotoSettings", false),
+    null,
+    "Settings visibility is not editable"
+  );
+  assert.equal(
+    SidebarMenuStore.getVisibleEntries().some((entry) => entry.ref === "gotoSettings"),
+    true,
+    "Settings always stays visible"
+  );
 
   SidebarMenuStore.setBaseVisibility("gotoCalendar", true);
   assert.equal(
@@ -117,7 +135,12 @@ test("custom order interleaves menus and drops stale or bogus refs", () => {
   assert.deepEqual(refs.slice(0, 2), [`menu:${second.id}`, "gotoHome"]);
   assert.equal(refs.includes("menu:missing"), false, "stale menu ref dropped");
   assert.equal(refs.includes("bogus"), false, "unknown base ref dropped");
-  assert.equal(refs[refs.length - 1], `menu:${first.id}`, "unordered menu appended last");
+  assert.equal(
+    refs[refs.length - 1],
+    "gotoSettings",
+    "Settings is always pinned to the very bottom"
+  );
+  assert.equal(refs[refs.length - 2], `menu:${first.id}`, "unordered menu appended above Settings");
   assert.equal(refs.indexOf("gotoSearch"), 2);
 });
 
