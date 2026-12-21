@@ -73,22 +73,29 @@ export function isMediaServerResumeRow(rowData) {
   );
 }
 
-export function formatCatalogRowTitle(catalogName, type, showTypeSuffix = true) {
+export function formatCatalogRowTitle(catalogName, type, showTypeSuffix = true, addonName = "") {
   const rawBase = String(catalogName || "").trim();
   const base = rawBase ? rawBase.charAt(0).toUpperCase() + rawBase.slice(1) : "";
   const typeLabel = formatContentTypeLabel(type || "movie", "movie");
+  const addon = String(addonName || "").trim();
+  const withAddon = (title) => {
+    if (!addon || title.toLowerCase().includes(addon.toLowerCase())) {
+      return title;
+    }
+    return `${title} - ${addon}`;
+  };
   if (!base) {
-    return typeLabel;
+    return withAddon(typeLabel);
   }
   if (!showTypeSuffix) {
-    return base;
+    return withAddon(base);
   }
   const rawTypeLabel = toTitleCase(type || "movie") || "Movie";
   const suffixPattern = new RegExp(
     `\\b(${escapeRegExp(typeLabel)}|${escapeRegExp(rawTypeLabel)})$`,
     "i"
   );
-  return suffixPattern.test(base) ? base : `${base} - ${typeLabel}`;
+  return withAddon(suffixPattern.test(base) ? base : `${base} - ${typeLabel}`);
 }
 
 export function prettyId(value) {

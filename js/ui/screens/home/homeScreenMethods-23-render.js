@@ -203,6 +203,7 @@ export function createHomeScreenMethods23() {
           showHeroSection,
           showPosterLabels,
           showCatalogTypeSuffix,
+          showCatalogAddonName,
           preferLandscapePosters: modernLandscapePostersEnabled,
           focusedRowKey: focusState?.rowKey || "",
           focusedItemIndex: Number.isFinite(focusState?.itemIndex) ? focusState.itemIndex : -1,

@@ -209,6 +209,14 @@ export const MenuEditorScreen = {
           : t("menu_editor_value_hidden", "Hidden")
       },
       {
+        action: "togglePageView",
+        title: t("menu_editor_action_page_view", "Page view"),
+        value:
+          menu.viewMode === "flat"
+            ? t("menu_editor_value_flat_grid", "Flat grid")
+            : t("menu_editor_value_rows", "Rows")
+      },
+      {
         action: "openAddons",
         title: t("menu_editor_action_addons", "Addons on this page"),
         value: menu.addons.length
@@ -621,6 +629,15 @@ export const MenuEditorScreen = {
         if (menu) {
           SidebarMenuStore.updateMenu(menu.id, {
             includeContinueWatching: !menu.includeContinueWatching
+          });
+        }
+        break;
+      }
+      case "togglePageView": {
+        const menu = this.getDetailMenu();
+        if (menu) {
+          SidebarMenuStore.updateMenu(menu.id, {
+            viewMode: menu.viewMode === "flat" ? "rows" : "flat"
           });
         }
         break;

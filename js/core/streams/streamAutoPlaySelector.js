@@ -132,6 +132,56 @@ function streamBingeGroup(stream = {}) {
   ).trim();
 }
 
+// Fork rule: the stream that plays when the user presses Play must be routed
+// through debrid (TorBox resolves torrents) and stay under 30 GB.
+export const TORBOX_AUTO_PLAY_MAX_BYTES = 30 * 1024 * 1024 * 1024;
+
+function streamSizeBytes(stream = {}) {
+  const raw =
+    stream?.behaviorHints?.videoSize ??
+    stream?.videoSize ??
+    stream?.raw?.behaviorHints?.videoSize ??
+    stream?.raw?.videoSize;
+  const bytes = Number(raw);
+  return Number.isFinite(bytes) && bytes > 0 ? bytes : null;
+}
+
+// Torrent/debrid candidates resolve through the active debrid provider; direct
+// URLs, YouTube ids and local P2P links bypass it and never match.
+function isDebridRoutedStream(stream = {}) {
+  const resolve = stream?.clientResolve || stream?.raw?.clientResolve || {};
+  return Boolean(
+    stream?.debridCacheStatus ||
+    stream?.infoHash ||
+    stream?.raw?.infoHash ||
+    resolve.infoHash ||
+    resolve.magnetUri
+  );
+}
+
+// First stream, in the order the picker shows them, that is playable, debrid
+// routed and smaller than maxBytes. Returns null so the caller can fall back
+// to the normal auto-play engine or the manual picker.
+export function selectTorboxAutoPlayStream(streams, options = {}) {
+  if (options.torboxConfigured === false) {
+    return null;
+  }
+  const maxBytes =
+    Number(options.maxBytes) > 0 ? Number(options.maxBytes) : TORBOX_AUTO_PLAY_MAX_BYTES;
+  const list = (Array.isArray(streams) ? streams : []).filter(Boolean);
+  return (
+    list.find((stream) => {
+      const bytes = streamSizeBytes(stream);
+      return (
+        bytes != null &&
+        bytes < maxBytes &&
+        isDebridRoutedStream(stream) &&
+        isPlayableStream(stream)
+      );
+    }) || null
+  );
+}
+
 function streamAddonName(stream = {}) {
   return String(
     stream?.addonName || stream?.raw?.addonName || stream?.streamOrigin?.addonName || ""

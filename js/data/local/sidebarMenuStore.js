@@ -146,6 +146,8 @@ function normalizeMenu(menu) {
     // overrides it for this page only.
     showCollectionRows:
       menu.showCollectionRows === false ? false : menu.showCollectionRows === true ? true : null,
+    // "rows" = shelves per catalog; "flat" = one grid with every result.
+    viewMode: menu.viewMode === "flat" ? "flat" : "rows",
     addons: normalizeAddonList(menu.addons)
   };
 }

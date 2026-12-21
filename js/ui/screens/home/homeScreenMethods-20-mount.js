@@ -230,6 +230,10 @@ export function createHomeScreenMethods20() {
       this.layoutPrefs = LayoutPreferences.get();
       this.renderedSyncSensitiveSignature = this.buildSyncSensitiveHomeSignature();
       this.layoutMode = String(this.layoutPrefs.homeLayout || "classic").toLowerCase();
+      const flatMenuId = getActiveMenuId();
+      if (flatMenuId && SidebarMenuStore.getMenu(flatMenuId)?.viewMode === "flat") {
+        this.layoutMode = "grid";
+      }
       this.rows = [];
       this.watchedItems = [];
       this.watchedTitleIds = new Set();

@@ -61,6 +61,7 @@ export function renderModernHomeLayout({
   showHeroSection = false,
   showPosterLabels = true,
   showCatalogTypeSuffix = true,
+  showCatalogAddonName = true,
   preferLandscapePosters = false,
   focusedRowKey = "",
   focusedItemIndex = -1,
@@ -133,7 +134,8 @@ export function renderModernHomeLayout({
       : formatCatalogRowTitle(
           rowData.catalogName,
           rowData.type,
-          showCatalogTypeSuffix && !isMediaServerResumeRow(rowData)
+          showCatalogTypeSuffix && !isMediaServerResumeRow(rowData) && rowData.rowKind !== "flat",
+          showCatalogAddonName ? rowData.addonName : ""
         );
     const deferRowImages =
       typeof shouldDeferRowImages === "function"

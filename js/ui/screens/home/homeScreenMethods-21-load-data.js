@@ -83,6 +83,11 @@ export function createHomeScreenMethods21() {
       // Android keeps this presentation state outside the Home data flow.
       this.sidebarExpanded = Boolean(this.sidebarExpanded);
       this.layoutMode = String(prefs.homeLayout || "classic").toLowerCase();
+      const flatMenuId = getActiveMenuId();
+      if (flatMenuId && SidebarMenuStore.getMenu(flatMenuId)?.viewMode === "flat") {
+        // Flat menu pages always render through the grid pipeline.
+        this.layoutMode = "grid";
+      }
       const nextUpSeedOptions = getContinueWatchingNextUpSeedOptions();
       const watchedItemsPromise = watchedItemsRepository.getAll(2000).catch(() => []);
       watchedItemsPromise.then((watchedItems) => {

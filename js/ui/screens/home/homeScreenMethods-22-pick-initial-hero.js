@@ -133,7 +133,10 @@ export function createHomeScreenMethods22() {
             .map((collection) => buildCollectionHomeRow(collection))
             .filter((row) => Array.isArray(row?.result?.data?.items) && row.result.data.items.length)
         : [];
-      const catalogRows = (Array.isArray(rows) ? rows : []).filter((row) => row?.rowKind !== "collection");
+      // The flat merged row is rebuilt on every pass: never treat it as source.
+      const catalogRows = (Array.isArray(rows) ? rows : []).filter(
+        (row) => row?.rowKind !== "collection" && row?.homeCatalogKey !== "menu_flat"
+      );
       const rowMap = new Map([...catalogRows, ...collectionRows].map((row) => [row.homeCatalogKey, row]));
       const allKeys = Array.from(rowMap.keys());
       const orderedKeys = HomeCatalogStore.ensureOrderKeys(allKeys);
@@ -153,7 +156,48 @@ export function createHomeScreenMethods22() {
         .filter(Boolean)
         .filter((row) => !isRowDisabled(row))
         .map(applyCustomTitle);
-      return [...pinnedTopRows, ...orderedRows];
+      const ordered = [...pinnedTopRows, ...orderedRows];
+      // A menu page in "flat" view mode collapses every catalog row into one
+      // deduplicated grid section (rowKind "flat"); collections stay out of
+      // the merged results.
+      if (activeMenu?.viewMode === "flat") {
+        const sourceRows = ordered.filter((row) => row?.rowKind !== "collection");
+        const seen = new Set();
+        const items = [];
+        sourceRows.forEach((row) => {
+          (row?.result?.data?.items || []).forEach((item) => {
+            const type = String(item?.type || item?.apiType || "").toLowerCase();
+            const id = String(item?.id || item?.videoId || item?.contentId || "");
+            if (!id) return;
+            const key = `${type}:${id}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            items.push(item);
+          });
+        });
+        if (!items.length) {
+          return [];
+        }
+        const base = sourceRows[0] || {};
+        return [
+          {
+            ...base,
+            rowKind: "flat",
+            homeCatalogKey: "menu_flat",
+            homeCatalogDisableKey: "menu_flat",
+            catalogName: activeMenu.label || "Menu",
+            type: "",
+            addonName: "",
+            addonId: "",
+            addonBaseUrl: "",
+            catalogId: "",
+            pinToTop: false,
+            supportsSkip: false,
+            result: { status: "success", data: { items } }
+          }
+        ];
+      }
+      return ordered;
     },
     retryPendingCatalogRows() {
       if (this.catalogRetryInFlight) {

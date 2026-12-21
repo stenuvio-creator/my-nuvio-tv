@@ -289,10 +289,21 @@ export function renderLegacyCatalogRowsMarkup(rows = [], options = {}) {
 
     const rowTitle = isCollectionRow
       ? String(rowData.collectionTitle || rowData.collection?.title || "Collection")
-      : formatCatalogRowTitle(rowData.catalogName, rowData.type, showCatalogTypeSuffix && !isMediaServerResumeRow(rowData));
-    const rowSubtitle = layoutMode === "classic" && showCatalogAddonName && rowData.addonName ? `from ${rowData.addonName}` : "";
-    const maxItems = Math.max(1, Number(layoutMode === "grid" ? gridMaxDisplayItems : rowItemLimit || HOME_MAX_ITEMS_PER_ROW_DEFAULT));
+      : formatCatalogRowTitle(
+          rowData.catalogName,
+          rowData.type,
+          showCatalogTypeSuffix && !isMediaServerResumeRow(rowData) && rowData.rowKind !== "flat",
+          showCatalogAddonName ? rowData.addonName : ""
+        );
+    // The addon now rides in the row title ("Per te - Film - nuvio-reco"); the
+    // separate "from X" subtitle would duplicate it.
+    const rowSubtitle = "";
+    const isFlatRow = rowData?.rowKind === "flat";
+    const maxItems = isFlatRow
+      ? Number.MAX_SAFE_INTEGER
+      : Math.max(1, Number(layoutMode === "grid" ? gridMaxDisplayItems : rowItemLimit || HOME_MAX_ITEMS_PER_ROW_DEFAULT));
     const hasSeeAll =
+      !isFlatRow &&
       !isCollectionRow &&
       !isLoading &&
       (layoutMode === "grid"

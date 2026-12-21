@@ -1,4 +1,6 @@
 import { expectedEpisodeFilename } from "../../../core/streams/filenameEpisodeMatcher.js";
+import { selectTorboxAutoPlayStream, TORBOX_AUTO_PLAY_MAX_BYTES } from "../../../core/streams/streamAutoPlaySelector.js";
+import { DebridSettingsStore } from "../../../data/local/debridSettingsStore.js";
 import { StreamLinkCacheStore, activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 import { cachedStreamLinkCandidate } from "../../../core/streams/streamLinkReuse.js";
 /* eslint-disable no-unused-vars */
@@ -236,6 +238,23 @@ export function createStreamScreenMethods05() {
           }
         }
         return;
+      }
+      // Fork rule: pressing Play jumps straight to the first TorBox-routed
+      // stream under 30 GB (in the order the picker shows them). Without a
+      // match the normal engine / manual picker below decides as before.
+      if (allLoaded) {
+        const torboxStream = selectTorboxAutoPlayStream(
+          this.getFilteredStreams().filter((stream) => !stream.partyShared),
+          {
+            maxBytes: TORBOX_AUTO_PLAY_MAX_BYTES,
+            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim())
+          }
+        );
+        if (torboxStream?.id) {
+          this.autoPlayAttempted = true;
+          void this.playStream(torboxStream.id, { autoSelected: true });
+          return;
+        }
       }
       const waitingForSelectionWindow = !allLoaded && !this.autoPlaySelectionReady;
       if (waitingForSelectionWindow && !preferredBingeGroup) return;

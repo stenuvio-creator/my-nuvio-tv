@@ -84,6 +84,18 @@ test("per-menu showCollectionRows is tri-state and persists explicit values", ()
   );
 });
 
+test("menu viewMode is rows by default and only 'flat' switches the page", () => {
+  SidebarMenuStore.reset();
+  const menu = SidebarMenuStore.addMenu({ label: "Film" });
+  assert.equal(SidebarMenuStore.getMenu(menu.id).viewMode, "rows", "rows by default");
+
+  SidebarMenuStore.updateMenu(menu.id, { viewMode: "flat" });
+  assert.equal(SidebarMenuStore.getMenu(menu.id).viewMode, "flat", "flat persists");
+
+  SidebarMenuStore.updateMenu(menu.id, { viewMode: "bogus" });
+  assert.equal(SidebarMenuStore.getMenu(menu.id).viewMode, "rows", "junk falls back to rows");
+});
+
 test("per-page addon selection keeps order, dedupes and drops url-less entries", () => {
   SidebarMenuStore.reset();
   const menu = SidebarMenuStore.addMenu({ label: "Netflix" });
