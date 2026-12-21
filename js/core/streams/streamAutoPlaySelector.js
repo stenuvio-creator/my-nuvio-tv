@@ -1,7 +1,6 @@
 import { filenameMatches } from "./filenameEpisodeMatcher.js";
 import { indexOfPluginBingeMatch } from "./pluginBingeGroup.js";
 import { canResolveMediaServerStream } from "../../data/mediaserver/mediaServerRepository.js";
-import { sizeBytesFromStreamText } from "../debrid/streamTextSizeParser.js";
 // Auto stream selection, ported from the Android TV app's StreamAutoPlaySelector
 // and StreamAutoPlayPolicy so the two clients behave the same. Given the list of
 // streams shown in the picker and the user's auto-play settings, it returns the
@@ -131,76 +130,6 @@ function streamBingeGroup(stream = {}) {
   return String(
     stream?.behaviorHints?.bingeGroup || stream?.raw?.behaviorHints?.bingeGroup || ""
   ).trim();
-}
-
-// Fork rule: the stream that plays when the user presses Play must be routed
-// through debrid (TorBox resolves torrents) and stay under 30 GB.
-export const TORBOX_AUTO_PLAY_MAX_BYTES = 30 * 1024 * 1024 * 1024;
-
-function streamSizeBytes(stream = {}) {
-  const raw =
-    stream?.behaviorHints?.videoSize ??
-    stream?.videoSize ??
-    stream?.raw?.behaviorHints?.videoSize ??
-    stream?.raw?.videoSize;
-  const bytes = Number(raw);
-  if (Number.isFinite(bytes) && bytes > 0) {
-    return bytes;
-  }
-  // Add-ons like Torrentio embed the size in free text ("💾 1.81 GB") instead
-  // of a structured field.
-  return sizeBytesFromStreamText(stream);
-}
-
-// Torrent/debrid candidates resolve through the active debrid provider; direct
-// URLs, YouTube ids and local P2P links bypass it and never match.
-function isDebridRoutedStream(stream = {}) {
-  const resolve = stream?.clientResolve || stream?.raw?.clientResolve || {};
-  return Boolean(
-    stream?.debridCacheStatus ||
-    stream?.infoHash ||
-    stream?.raw?.infoHash ||
-    resolve.infoHash ||
-    resolve.magnetUri
-  );
-}
-
-function normalizeTorboxAddonUrls(value) {
-  if (value instanceof Set) {
-    return value;
-  }
-  return new Set((Array.isArray(value) ? value : []).filter(Boolean));
-}
-
-// First stream, in the order the picker shows them, that plays through TorBox
-// and stays under maxBytes. A stream plays through TorBox when:
-//  - it is explicitly marked with a torbox sourceProviderId, or
-//  - it comes as a direct link from an install URL configured with TorBox
-//    (e.g. Torrentio's |debridprovider=TorBox| config), or
-//  - Nuvio's own debrid key is configured and the stream is debrid-routed.
-// Size comes from behaviorHints.videoSize or the stream's free-text metadata.
-// Returns null so the caller can fall back to the normal engine/picker.
-export function selectTorboxAutoPlayStream(streams, options = {}) {
-  const maxBytes =
-    Number(options.maxBytes) > 0 ? Number(options.maxBytes) : TORBOX_AUTO_PLAY_MAX_BYTES;
-  // Default true keeps pure-function callers working; the screen passes the
-  // Nuvio-side key explicitly.
-  const nuvioTorboxConfigured = options.torboxConfigured !== false;
-  const torboxAddonUrls = normalizeTorboxAddonUrls(options.torboxAddonUrls);
-  const list = (Array.isArray(streams) ? streams : []).filter(Boolean);
-  return (
-    list.find((stream) => {
-      const bytes = streamSizeBytes(stream);
-      if (bytes == null || bytes >= maxBytes || !isPlayableStream(stream)) {
-        return false;
-      }
-      const markedTorbox = /torbox/i.test(String(stream?.sourceProviderId || ""));
-      const fromTorboxAddon =
-        torboxAddonUrls.has(String(stream?.addonBaseUrl || "")) && Boolean(stream?.url);
-      const viaNuvioDebrid = nuvioTorboxConfigured && isDebridRoutedStream(stream);
-      return markedTorbox || fromTorboxAddon || viaNuvioDebrid;
-    }) || null
-  );
 }
 
 function streamAddonName(stream = {}) {

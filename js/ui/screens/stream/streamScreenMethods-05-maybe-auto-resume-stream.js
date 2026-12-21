@@ -1,6 +1,4 @@
 import { expectedEpisodeFilename } from "../../../core/streams/filenameEpisodeMatcher.js";
-import { selectTorboxAutoPlayStream, TORBOX_AUTO_PLAY_MAX_BYTES } from "../../../core/streams/streamAutoPlaySelector.js";
-import { DebridSettingsStore } from "../../../data/local/debridSettingsStore.js";
 import { StreamLinkCacheStore, activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 import { cachedStreamLinkCandidate } from "../../../core/streams/streamLinkReuse.js";
 /* eslint-disable no-unused-vars */
@@ -220,41 +218,6 @@ export function createStreamScreenMethods05() {
           ? StreamPreferencesStore.getLatestForContent(this.params?.itemId)
           : null;
       const preferredBingeGroup = String(savedPreference?.bingeGroup || "").trim();
-      // Fork rule: pressing Play jumps straight to the first TorBox-routed
-      // stream under 30 GB (in picker order), regardless of the
-      // streamAutoPlayMode gate below. A remembered binge group keeps priority
-      // so next-episode continuity is untouched. Without a match the normal
-      // engine / manual picker decides as before.
-      if (allLoaded && this.streams.length && !preferredBingeGroup) {
-        // TorBox can live in Nuvio's debrid settings OR inside the add-on's own
-        // install URL (Torrentio |debridprovider=TorBox|, EasyStream configs).
-        const torboxAddonUrls = new Set(
-          (addonRepository.getCachedInstalledAddons() || [])
-            .map((addon) => String(addon?.baseUrl || ""))
-            .filter((url) => /torbox/i.test(url))
-        );
-        const torboxStream = selectTorboxAutoPlayStream(
-          this.getFilteredStreams().filter((stream) => !stream.partyShared),
-          {
-            maxBytes: TORBOX_AUTO_PLAY_MAX_BYTES,
-            torboxConfigured: Boolean(String(DebridSettingsStore.get()?.torboxApiKey || "").trim()),
-            torboxAddonUrls
-          }
-        );
-        if (torboxStream?.id) {
-          console.info("[Nuvio fork] TorBox auto-play match:", torboxStream.id, torboxStream.name || torboxStream.title || "");
-          this.autoPlayAttempted = true;
-          void this.playStream(torboxStream.id, { autoSelected: true });
-          return;
-        }
-        console.info(
-          "[Nuvio fork] TorBox auto-play: no match in",
-          this.streams.length,
-          "streams (torbox addons:",
-          torboxAddonUrls.size,
-          ")"
-        );
-      }
       // Android may reuse a remembered group before the search timeout, including
       // MANUAL mode. An explicit manualSelection route above always wins.
       const autoPlayMode = String(settings.streamAutoPlayMode || "MANUAL").toUpperCase();
