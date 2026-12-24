@@ -119,16 +119,16 @@ jobs:
 
       # Report-only by design: the seam guard's blocking home is
       # fork-seam-guard.yml on fork-originated changes, and it must never
-      # retroactively stall a sync. `exit 0` keeps this step non-fatal even
-      # when the guard reports violations; the captured output is mirrored
-      # into the sync PR bodies below (GITHUB_TOKEN PRs get no CI runs).
+      # retroactively stall a sync. `|| true` makes the pipeline non-fatal
+      # even when the guard reports violations — self-contained, so it also
+      # survives a `pipefail` shell; the captured output is mirrored into
+      # the sync PR bodies below (GITHUB_TOKEN PRs get no CI runs).
       - name: Run the seam guard for reporting (never blocks the sync)
         if: steps.detect.outputs.tag != ''
         env:
           TAG: ${{ steps.detect.outputs.tag }}
         run: |
-          node scripts/fork-seam-guard.mjs "refs/upstream-tags/${TAG}" 2>&1 | tee seam-guard-output.txt
-          exit 0
+          node scripts/fork-seam-guard.mjs "refs/upstream-tags/${TAG}" 2>&1 | tee seam-guard-output.txt || true
 
       - name: Run the build and test gate
         id: gate

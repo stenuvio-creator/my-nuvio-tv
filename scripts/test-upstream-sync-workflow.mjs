@@ -97,6 +97,20 @@ test("sync workflow auto-resolves version-file conflicts before re-evaluating", 
   );
 });
 
+test("sync workflow keeps the seam guard step non-fatally self-contained", async () => {
+  const workflow = await readWorkflow();
+  const guardStep = stepBlocks(workflow).find((block) => block.includes("fork-seam-guard.mjs"));
+  assert.ok(guardStep, "no seam-guard reporting step found");
+  assert.ok(
+    guardStep.includes("| tee seam-guard-output.txt || true"),
+    "the guard pipeline must carry its own || true"
+  );
+  assert.ok(
+    !guardStep.includes("exit 0"),
+    "non-fatality must not rely on a trailing exit 0 (lost under a pipefail shell)"
+  );
+});
+
 test("sync workflow gates with build and tests", async () => {
   const workflow = await readWorkflow();
   assert.ok(workflow.includes("npm run build"), "gate must run npm run build");
