@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 
 function scaleUiPx(value) {
@@ -459,7 +460,7 @@ export function createHomeScreenMethods19() {
       const delayMs = Math.max(MODERN_HOME_CONSTANTS.verticalScrollSettlePollMs, paceQuietRemainingMs);
       this.homeViewportSettleHydrationTimer = setTimeout(() => {
         this.homeViewportSettleHydrationTimer = null;
-        if (!this.container || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+        if (!this.container || !isHomeLikeRoute(Router.getCurrent())) {
           return;
         }
         const retryLastInputAt = Number(this.lastHomeInputAt || 0);

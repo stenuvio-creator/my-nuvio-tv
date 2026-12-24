@@ -14,6 +14,7 @@ let knownUnrescalable = new Set();
 let settleRescale = null;
 
 const context = vm.createContext({
+  isHomeLikeRoute: (route) => route === "home" || route === "menu",
   buildModernRowKey: () => "collection:test",
   buildPosterSubtitle: () => "",
   escapeHtml: String,

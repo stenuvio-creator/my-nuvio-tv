@@ -1,4 +1,5 @@
 import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 import { getHomeTrackScrollLeft } from "./homeRowWindow.js";
 
@@ -234,7 +235,7 @@ export function createHomeScreenMethods01() {
           completed ||
           restoreToken !== this.homeReturnFocusRestoreToken ||
           this.hasUserInteractedSinceHomePaint ||
-          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
+          !isHomeLikeRoute(Router.getCurrent())
         ) {
           return;
         }

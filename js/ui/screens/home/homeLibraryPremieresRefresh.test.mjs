@@ -29,6 +29,7 @@ function buildContext({ libraryItems }) {
   const timers = [];
   const calls = { library: 0, meta: 0, tmdb: 0, writes: 0 };
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     Date,
     setTimeout: (fn, ms) => {

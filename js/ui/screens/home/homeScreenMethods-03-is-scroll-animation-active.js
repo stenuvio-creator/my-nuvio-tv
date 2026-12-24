@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 
 export function createHomeScreenMethods03() {
@@ -311,11 +312,7 @@ export function createHomeScreenMethods03() {
       this.deferredContinueWatchingFocusTimer = setTimeout(
         () => {
           this.deferredContinueWatchingFocusTimer = null;
-          if (
-            (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
-            !target.isConnected ||
-            this.getCurrentFocusedNode() !== target
-          ) {
+          if (!isHomeLikeRoute(Router.getCurrent()) || !target.isConnected || this.getCurrentFocusedNode() !== target) {
             return;
           }
           this.scheduleModernHeroUpdate(target);

@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 
 export function createHomeScreenMethods15() {
@@ -140,10 +141,7 @@ export function createHomeScreenMethods15() {
     },
     scheduleModernSidebarPillAutoCollapse({ restart = false } = {}) {
       const shouldSchedule = Boolean(
-        this.layoutPrefs?.modernSidebar &&
-        !this.sidebarExpanded &&
-        !this.pillIconOnly &&
-        (Router.getCurrent() === "home" || Router.getCurrent() === "menu")
+        this.layoutPrefs?.modernSidebar && !this.sidebarExpanded && !this.pillIconOnly && isHomeLikeRoute(Router.getCurrent())
       );
       if (!shouldSchedule) {
         this.cancelModernSidebarPillAutoCollapse();
@@ -157,7 +155,7 @@ export function createHomeScreenMethods15() {
         this.modernSidebarPillAutoCollapseTimer = null;
         const shell = this.container?.querySelector(".modern-sidebar-shell");
         if (
-          (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
+          !isHomeLikeRoute(Router.getCurrent()) ||
           !this.layoutPrefs?.modernSidebar ||
           this.sidebarExpanded ||
           !shell ||

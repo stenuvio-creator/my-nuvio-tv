@@ -94,6 +94,7 @@ function createScreen({
     pickInitialHero: () => null
   };
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     Date,
     isLiveContinueWatchingItem,

@@ -8,6 +8,7 @@ test("poster settings are read once per layout, stay fresh, and preserve card ma
   let pattern = "https://posters.example/a/{imdb_id}";
   let locale = "it";
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     LayoutPreferences: {
       get() {
         reads++;
@@ -134,6 +135,7 @@ test("poster settings are read once per layout, stay fresh, and preserve card ma
 
 test("landscape artwork keeps its own branding while backdrop fallbacks retain overlays", async () => {
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     Router: { getCurrent: () => "home" },
     getTvRuntimePerformanceProfile: () => ({ isTvRuntime: false }),
     isCollectionFolderItem: () => false,
@@ -284,6 +286,7 @@ test("catalog normalization separates card and hero artwork and survives enrichm
     "utf8"
   );
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     firstNonEmpty: (...values) => values.find(Boolean) || "",
     prettyId: String,
     parseRuntimeMinutes: Number,
@@ -313,6 +316,7 @@ test("catalog normalization separates card and hero artwork and survives enrichm
 
 test("Home cards keep the addon raw poster and artwork alternates as error fallbacks", async () => {
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     Router: { getCurrent: () => "home" },
     getTvRuntimePerformanceProfile: () => ({ isTvRuntime: true }),
     isCollectionFolderItem: () => false,

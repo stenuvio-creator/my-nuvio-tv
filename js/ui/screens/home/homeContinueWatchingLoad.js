@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 import { mergeOlderNextUpItems, selectOlderNextUpItems, stabilizeImmediateContinueWatchingItems } from "./continueWatchingStability.js";
 import { selectContinueWatchingDisplayItems } from "./homeScreenHelpers-09-normalize-continue-watching-item.js";
@@ -49,7 +50,7 @@ export function startHomeContinueWatchingLoad(context) {
     loadGeneration === this.homeContinueWatchingLoadGeneration &&
     watchProgressRepository.getContinueWatchingSourceKey() === continueWatchingSourceKey &&
     (refreshGeneration == null || refreshGeneration === this.homeContinueWatchingSyncRefreshGeneration) &&
-    (Router.getCurrent() === "home" || Router.getCurrent() === "menu");
+    isHomeLikeRoute(Router.getCurrent());
   {
     return (async () => {
       const [allProgress, continueWatching] = await Promise.all([progressAllPromise, recentProgressPromise]);

@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import { requestAppExit } from "../../navigation/appExit.js";
 import * as internals from "./homeScreenContext.js";
 import { registerHomeDomNodes } from "./homeDomUpdate.js";
@@ -311,7 +312,7 @@ export function createHomeScreenMethods28() {
         timer = setTimeout(
           () => {
             timer = 0;
-            if (!track.isConnected || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+            if (!track.isConnected || !isHomeLikeRoute(Router.getCurrent())) {
               return;
             }
             const firstCard = track.querySelector(".home-continue-card:not(.home-continue-card-loading)");

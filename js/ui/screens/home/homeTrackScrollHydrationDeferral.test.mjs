@@ -41,6 +41,7 @@ function buildCombinedHarness({ constants = {}, useManualRaf = false } = {}) {
   };
 
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     setTimeout,
     clearTimeout,
@@ -820,6 +821,7 @@ test("bounded TV hydration prefetches next-row edge + 2+ horizontal cards ahead 
 test("boundHomeViewportScrollHandler avoids rAF/timer churn mid-spring and passes focused node on settle", async () => {
   let rafCount = 0;
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     setTimeout,
     clearTimeout,

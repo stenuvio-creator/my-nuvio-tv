@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import {
   MdbListSettingsStore,
   MDBLIST_RATING_ORDER,
@@ -69,7 +70,7 @@ export function ensureHeroMdbListRatings() {
       if (
         !result?.ratings ||
         this.heroMdbListRequest !== request ||
-        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") ||
+        !isHomeLikeRoute(Router.getCurrent()) ||
         this.homeLoadToken !== request.loadToken ||
         ProfileManager.getActiveProfileId() !== profile ||
         identity(this.heroItem) !== key ||

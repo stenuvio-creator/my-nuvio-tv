@@ -137,8 +137,20 @@
       "reason": "route seam call site: spreads forkRouteEntries() into the route table"
     },
     {
+      "path": "js/ui/screens/home/collectionGifParity.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeArtworkLifecycle.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
       "path": "js/ui/screens/home/homeContinueWatchingLoad.js",
-      "reason": "menu-mode fork delta: Continue Watching loads on the menu route too — declared surface"
+      "reason": "menu-mode fork delta: Continue Watching loads on the menu route too via the isHomeLikeRoute seam call — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeContinueWatchingOlderSeeds.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
     },
     {
       "path": "js/ui/screens/home/homeForkMenuMode.js",
@@ -150,7 +162,23 @@
     },
     {
       "path": "js/ui/screens/home/homeHeroMdbListLoad.js",
-      "reason": "menu-mode fork delta: hero rating loads accept the menu route — declared surface"
+      "reason": "menu-mode fork delta: hero rating loads accept the menu route via the isHomeLikeRoute seam call — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeLayoutPreferenceReads.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeLazyHydrationParkedSkip.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeLibraryPremieresRefresh.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homePosterSettings.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
     },
     {
       "path": "js/ui/screens/home/homeRouteReturnSettle.test.mjs",
@@ -162,7 +190,7 @@
     },
     {
       "path": "js/ui/screens/home/homeScreenHelpers-15-create-poster-card-markup.js",
-      "reason": "menu-mode fork delta: poster deferral accepts the menu route — declared surface"
+      "reason": "menu-mode fork delta: poster deferral accepts the menu route via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-01-get-route-state-key.js",
@@ -170,7 +198,7 @@
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-03-is-scroll-animation-active.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-04-get-hero-focus-delay.js",
@@ -178,15 +206,15 @@
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-15-schedule-focused-poster-flow.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-16-get-modern-main-aligned-scroll-target.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-19-handle-home-dpad.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-20-mount.js",
@@ -198,7 +226,7 @@
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-22-pick-initial-hero.js",
-      "reason": "menu-mode fork delta: flat-menu row merge and per-menu collections gate — declared surface"
+      "reason": "menu-mode fork delta: flat-menu row merge (isFlatMenuLayout seam call) and per-menu collections gate — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-23-render.js",
@@ -206,23 +234,31 @@
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-24-schedule-home-lazy-image-hydration.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-27-enrich-continue-watching.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-28-on-key-down.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeScreenMethods-29-setup-modern-track-scroll-pagination.js",
-      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+      "reason": "menu-mode fork delta: menu route acceptance via the isHomeLikeRoute seam call — declared surface"
     },
     {
       "path": "js/ui/screens/home/homeSplashFirstCards.test.mjs",
       "reason": "harness stub: stubs the fork seam imports for the Home factory (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeTmdbNoCreditsEnrichment.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeTrackScrollHydrationDeferral.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
     },
     {
       "path": "js/ui/screens/home/homeUtils.js",

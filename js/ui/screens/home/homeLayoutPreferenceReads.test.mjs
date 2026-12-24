@@ -71,6 +71,7 @@ async function loadCardSources() {
 test("a classic row render reads layout preferences once, not once per card", async () => {
   let reads = 0;
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     ...cardStubs(() => reads++),
     HOME_MAX_ITEMS_PER_ROW_DEFAULT: 15,
     HOME_GRID_SAFE_MAX_COLUMNS: 6,
@@ -155,6 +156,7 @@ test("a modern pagination chunk reads layout preferences once per append", async
     removeEventListener() {}
   };
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     ...stubs,
     console,
     posterLabelsEnabledForLayout: () => true,
@@ -239,6 +241,7 @@ test("a modern pagination chunk reads layout preferences once per append", async
 test("a continue watching section reads layout preferences once for all cards", async () => {
   let reads = 0;
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     ...cardStubs(() => reads++),
     t: (_key, _params, fallback) => fallback,
     normalizeContinueWatchingItem: (item) => item,

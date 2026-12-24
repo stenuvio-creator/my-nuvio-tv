@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import * as internals from "./homeScreenContext.js";
 import { scaleUiPx } from "../../../platform/uiPlane.js";
 
@@ -77,7 +78,7 @@ export function createHomeScreenMethods16() {
       const state = this.modernCameraFollowState || null;
       this.modernCameraFollowTimer = null;
       this.modernCameraFollowState = null;
-      if (!state || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") || this.layoutMode !== "modern") {
+      if (!state || !isHomeLikeRoute(Router.getCurrent()) || this.layoutMode !== "modern") {
         return;
       }
       if (state.deferred) {
@@ -254,7 +255,7 @@ export function createHomeScreenMethods16() {
       }
       this.homeViewportFocusSyncTimer = setTimeout(() => {
         this.homeViewportFocusSyncTimer = null;
-        if (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu") {
+        if (!isHomeLikeRoute(Router.getCurrent())) {
           return;
         }
         this.syncMainFocusToViewport({ suppressFlows: true });

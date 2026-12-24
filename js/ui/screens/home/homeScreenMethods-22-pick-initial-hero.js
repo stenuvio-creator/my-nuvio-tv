@@ -1,6 +1,8 @@
 import * as internals from "./homeScreenContext.js";
 import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
+import { isFlatMenuLayout } from "./homeForkMenuMode.js";
 
 export function createHomeScreenMethods22() {
   const {
@@ -161,7 +163,7 @@ export function createHomeScreenMethods22() {
       // A menu page in "flat" view mode collapses every catalog row into one
       // deduplicated grid section (rowKind "flat"); collections stay out of
       // the merged results.
-      if (activeMenu?.viewMode === "flat") {
+      if (isFlatMenuLayout(activeMenuId)) {
         const sourceRows = ordered.filter((row) => row?.rowKind !== "collection");
         const seen = new Set();
         const items = [];
@@ -237,7 +239,7 @@ export function createHomeScreenMethods22() {
               if (result?.status !== "success") {
                 return null;
               }
-              if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+              if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
                 return null;
               }
               const updatedRow = { ...row, result };
@@ -252,7 +254,7 @@ export function createHomeScreenMethods22() {
               return updatedRow;
             })
           );
-          if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+          if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
             return;
           }
           settled

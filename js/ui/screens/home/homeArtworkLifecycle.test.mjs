@@ -18,6 +18,7 @@ const LIFECYCLE_SELECTOR =
 
 function buildHome({ rescale = null, tv = true, route = "home", constants = {} } = {}) {
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     setTimeout,
     clearTimeout,

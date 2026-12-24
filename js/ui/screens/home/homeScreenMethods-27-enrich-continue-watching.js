@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import { resolveContinueWatchingEpisodeRating } from "./continueWatchingEpisodeRating.js";
 import {
   dedupeContinueWatchingInProgress,
@@ -110,7 +111,7 @@ export function createHomeScreenMethods27() {
         if (
           this.homeLoadToken !== loadToken ||
           (shouldContinue && !shouldContinue()) ||
-          (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
+          (typeof Router?.getCurrent === "function" && !isHomeLikeRoute(Router.getCurrent()))
         ) {
           this._libraryPremiereRefreshAt = 0;
           return;
@@ -160,7 +161,7 @@ export function createHomeScreenMethods27() {
           if (
             this.homeLoadToken !== loadToken ||
             (shouldContinue && !shouldContinue()) ||
-            (typeof Router?.getCurrent === "function" && Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
+            (typeof Router?.getCurrent === "function" && !isHomeLikeRoute(Router.getCurrent()))
           ) {
             return;
           }
@@ -410,7 +411,7 @@ export function createHomeScreenMethods27() {
         if (!(Number.isFinite(resolvedRating) && resolvedRating > 0)) {
           return;
         }
-        const isStillHome = typeof Router?.getCurrent !== "function" || Router.getCurrent() === "home" || Router.getCurrent() === "menu";
+        const isStillHome = typeof Router?.getCurrent !== "function" || isHomeLikeRoute(Router.getCurrent());
         if (!isStillHome || this.homeLoadToken !== loadToken) {
           return;
         }

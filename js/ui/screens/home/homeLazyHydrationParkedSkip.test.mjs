@@ -24,6 +24,7 @@ const [source24, source30] = await Promise.all([
 
 function createHydrationEnv({ evictMarginPx = 1600, rescale = false } = {}) {
   const context = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     setTimeout,
     clearTimeout,
@@ -323,6 +324,7 @@ test("buildHomeLazyImageHydrationIndex seeds pre-hydrated rows and cleanup reset
 
   // Verify cleanup() in homeScreenMethods-30 clears the caches properly.
   const ctx30 = vm.createContext({
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     console,
     clearTimeout,
     cancelAnimationFrame: () => {},

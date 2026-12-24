@@ -1,3 +1,4 @@
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
 import { customPosterForItem } from "../../../core/poster/customPoster.js";
 import { Router } from "../../navigation/routerState.js";
 
@@ -39,8 +40,7 @@ export function createPosterCardMarkup(
   // at its natural size the moment the row mounts, so a home screen with fifty
   // catalogs decodes every poster it has ever mounted and never gives one back.
   // Android never does this: LazyRow only composes what is near the viewport.
-  const deferPosterImages =
-    deferImages || ((Router.getCurrent() === "home" || Router.getCurrent() === "menu") && getTvRuntimePerformanceProfile().isTvRuntime);
+  const deferPosterImages = deferImages || (isHomeLikeRoute(Router.getCurrent()) && getTvRuntimePerformanceProfile().isTvRuntime);
   const suppressPosterText = Boolean(rowData?.suppressPosterText);
   const rowKey = String(rowData?.homeCatalogKey || buildModernRowKey(rowData || {})).trim();
   const collectionSeed =
