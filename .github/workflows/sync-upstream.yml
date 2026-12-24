@@ -67,9 +67,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Capture the fork's version now: upstream bumps package.json's
-          # "version" with every release and the merge would take it with it.
-          echo "fork_version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          # Capture the fork's version now: upstream bumps the version fields
+          # with every release and the merge would take them with it.
+          FORK_VERSION=$(node -p "require('./package.json').version")
+          echo "fork_version=$FORK_VERSION" >> "$GITHUB_OUTPUT"
           git switch -c "sync/upstream-${TAG}"
           # --no-commit: the merge commits of this workflow are created with
           # `git commit --no-verify` below and in the conflict step, because the
@@ -81,6 +82,19 @@ jobs:
           git merge --no-ff --no-commit "refs/upstream-tags/${TAG}" \
             -m "sync: upstream ${TAG}" \
             -m "Co-Authored-By: Claude Code <noreply@anthropic.com>" || true
+          # Independent version numbering conflicts with upstream's bumps on
+          # the version fields at every sync (both sides changed those lines
+          # since the merge base). Resolve those mechanically: take upstream's
+          # file and restore the fork's version values, so a version-only
+          # conflict never forces a PR and the fork's version rule holds.
+          CONFLICTED=$(git diff --name-only --diff-filter=U)
+          for file in package.json appinfo.json package-lock.json; do
+            if printf '%s\n' "$CONFLICTED" | grep -qxF "$file"; then
+              git checkout --theirs "$file" \
+                && node scripts/upstream-sync.mjs restore-version --version "$FORK_VERSION" --file "$file" \
+                && git add "$file"
+            fi
+          done
           if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
             echo "conflict=true" >> "$GITHUB_OUTPUT"
           else
@@ -92,10 +106,13 @@ jobs:
         env:
           FORK_VERSION: ${{ steps.merge.outputs.fork_version }}
         run: |
-          # The version rule: the fork's version stays, so the sync push can
-          # never fire the release workflow.
-          node scripts/upstream-sync.mjs restore-version --version "$FORK_VERSION"
-          git add package.json
+          # The version rule: the fork's version stays in every version field
+          # (package.json, appinfo.json, package-lock.json root and
+          # packages.""), so the sync push can never fire the release workflow.
+          for file in package.json appinfo.json package-lock.json; do
+            node scripts/upstream-sync.mjs restore-version --version "$FORK_VERSION" --file "$file"
+            git add "$file"
+          done
           # Completes the pending merge with the message the merge step seeded;
           # --no-verify for the same reason as there.
           git commit --no-verify

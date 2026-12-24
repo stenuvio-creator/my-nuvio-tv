@@ -48,6 +48,53 @@ test("sync workflow restores the fork version before pushing", async () => {
   const pushAt = workflow.indexOf("push origin HEAD:main");
   assert.ok(pushAt !== -1, "no push to main in the workflow");
   assert.ok(restoreAt < pushAt, "the fork version must be restored before the push");
+  // The clean path restores every version-bearing file, not just package.json:
+  // appinfo.json and package-lock.json (root and packages."") carry the same
+  // fork version rule.
+  const restoreStep = stepBlocks(workflow).find(
+    (block) => block.includes("restore-version") && block.includes("git commit --no-verify")
+  );
+  assert.ok(restoreStep, "no restore step found");
+  for (const file of ["package.json", "appinfo.json", "package-lock.json"]) {
+    assert.ok(restoreStep.includes(file), `the restore must cover ${file}`);
+  }
+});
+
+test("sync workflow auto-resolves version-file conflicts before re-evaluating", async () => {
+  const workflow = await readWorkflow();
+  // Independent version numbering makes upstream's bumps conflict on the
+  // version files at every sync. The merge step resolves those mechanically
+  // (upstream's file + the fork's version values) so a version-only conflict
+  // never forces a PR.
+  const mergeStep = stepBlocks(workflow).find((block) =>
+    block.includes("git merge --no-ff --no-commit")
+  );
+  assert.ok(mergeStep, "no merge step found");
+  const autoResolveAt = mergeStep.indexOf("git checkout --theirs");
+  assert.ok(autoResolveAt !== -1, "the merge step must auto-resolve conflicted version files");
+  assert.ok(
+    mergeStep.includes('restore-version --version "$FORK_VERSION" --file'),
+    "the auto-resolve must restore the fork version per file"
+  );
+  assert.ok(mergeStep.includes('git add "$file"'), "the auto-resolve must stage the resolved file");
+  for (const file of ["package.json", "appinfo.json", "package-lock.json"]) {
+    assert.ok(mergeStep.includes(file), `the auto-resolve must cover ${file}`);
+  }
+  // Ordering: the auto-resolve runs before the conflict re-evaluation (the
+  // last --diff-filter=U check decides conflict=true/false) ...
+  const reevaluationAt = mergeStep.lastIndexOf("--diff-filter=U");
+  assert.ok(reevaluationAt !== -1, "the merge step must re-evaluate conflicts");
+  assert.ok(
+    autoResolveAt < reevaluationAt,
+    "the auto-resolve must run before the conflict re-evaluation"
+  );
+  // ... and before any push.
+  const firstPushAt = workflow.indexOf("git push");
+  assert.ok(firstPushAt !== -1, "no push in the workflow");
+  assert.ok(
+    workflow.indexOf("git checkout --theirs") < firstPushAt,
+    "the auto-resolve must run before any push"
+  );
 });
 
 test("sync workflow gates with build and tests", async () => {

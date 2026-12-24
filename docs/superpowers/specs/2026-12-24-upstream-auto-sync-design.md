@@ -54,8 +54,12 @@ that **fork code is written so those merges stay mostly hands-off**.
 
 - **Release trigger**: a push to `main` that changes `version` in
   `package.json` creates a fork release. Therefore **sync merges must never
-  change the fork's `version` field**; upstream's version bumps merge as
-  no-ops on that line (documented resolution rule: keep the fork's value).
+  change the fork's `version` field** (in `package.json`, `appinfo.json` and
+  `package-lock.json` — root and `packages.""`). Independent version
+  numbering makes upstream's bumps conflict on those lines at every sync;
+  the workflow resolves them mechanically (take upstream's file, restore the
+  fork's version values — the documented resolution rule: keep the fork's
+  value) instead of merging as no-ops.
   The fork keeps independent version numbers and bumps them deliberately.
   Two existing safeties reinforce this: the release workflow only fires when
   `version` actually changes, and pushes made with `GITHUB_TOKEN` do not

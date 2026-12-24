@@ -1,6 +1,7 @@
 // Upstream release sync helpers: pick the newest upstream tag that is not yet
-// merged into the fork's main, and restore the fork's package.json version
-// after a sync merge (upstream bumps "version" with every release).
+// merged into the fork's main, and restore the fork's version fields
+// (package.json, appinfo.json, package-lock.json) after a sync merge (upstream
+// bumps "version" with every release).
 //
 // Upstream tags live in their own ref namespace (refs/upstream-tags/*, fetched
 // with `git fetch upstream '+refs/tags/*:refs/upstream-tags/*'`) so they never
@@ -38,9 +39,16 @@ export function newestUnmergedTag(tagNames, isMerged) {
 }
 
 export function restoreForkVersion(packageJsonText, forkVersion) {
-  return packageJsonText.replace(
+  const withManifestVersion = packageJsonText.replace(
     /^(\s*"version"\s*:\s*")[^"]*(")/m,
     (_line, before, after) => `${before}${forkVersion}${after}`
+  );
+  // package-lock.json carries a second copy of the manifest version under
+  // packages.""; npm writes it as the first "version" key of that entry, and
+  // every dependency's own "version" key must stay untouched.
+  return withManifestVersion.replace(
+    /(""\s*:\s*\{[^{}]*?"version"\s*:\s*")[^"]*(")/,
+    (_entry, before, after) => `${before}${forkVersion}${after}`
   );
 }
 
