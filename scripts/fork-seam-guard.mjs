@@ -60,8 +60,10 @@ function run(argv) {
   }
   const seams = loadDeclaredSeams();
   // `git diff <ref>` (no second ref) compares the ref's tree against the
-  // worktree, so uncommitted fork edits count too.
-  const changedFiles = gitLines(["diff", "--name-only", upstreamRef]);
+  // worktree, so uncommitted fork edits count too. --no-renames: a rename
+  // lists only the destination path otherwise and hides the upstream-owned
+  // source, so both sides of a rename must appear.
+  const changedFiles = gitLines(["diff", "--name-only", "--no-renames", upstreamRef]);
   const upstreamFiles = new Set(gitLines(["ls-tree", "-r", "--name-only", upstreamRef]));
   const violations = classifyForkTouches({ changedFiles, upstreamFiles, seams });
   if (violations.length) {
