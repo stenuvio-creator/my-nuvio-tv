@@ -35,7 +35,8 @@ function isValidReleaseUrl(value) {
   }
   if (parsed.port && parsed.port !== "443") return false;
   if (parsed.search || parsed.hash) return false;
-  return /^\/NuvioMedia\/NuvioTVSmart\/releases\/download\/[A-Za-z0-9._~-]+\/[A-Za-z0-9._~-]+\.ipk$/.test(
+  // Keep in sync with js/core/update/releaseSource.js (pinned by scripts/test-release-source-consistency.mjs).
+  return /^\/stenuvio-creator\/my-nuvio-tv\/releases\/download\/[A-Za-z0-9._~-]+\/[A-Za-z0-9._~-]+\.ipk$/.test(
     parsed.pathname || ""
   );
 }

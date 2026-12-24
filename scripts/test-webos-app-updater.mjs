@@ -13,7 +13,7 @@ const updaterModule = require("../services/webos/src/appUpdateInstaller.js");
 const { registerAppUpdateCommands } = require("../services/webos/src/appUpdateService.js");
 
 const RELEASE_URL =
-  "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.6.2/NuvioTV-webOS-1.6.2.ipk";
+  "https://github.com/stenuvio-creator/my-nuvio-tv/releases/download/1.6.2/NuvioTV-webOS-1.6.2.ipk";
 const BODY = Buffer.from("verified ipk payload");
 const SHA = createHash("sha256").update(BODY).digest("hex");
 
@@ -82,7 +82,7 @@ test("only official GitHub release assets and GitHub redirects are accepted", ()
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL), true);
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL.replace("https:", "http:")), false);
   assert.equal(
-    updaterModule.isValidReleaseUrl(RELEASE_URL.replace("NuvioTVSmart", "OtherRepo")),
+    updaterModule.isValidReleaseUrl(RELEASE_URL.replace("my-nuvio-tv", "other-repo")),
     false
   );
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL.replace(".ipk", ".zip")), false);
@@ -100,6 +100,12 @@ test("only official GitHub release assets and GitHub redirects are accepted", ()
   assert.throws(
     () => updaterModule.normalizePayload({ url: RELEASE_URL, sha256: "bad" }),
     /checksum/
+  );
+  assert.throws(() =>
+    updaterModule.normalizePayload({
+      url: "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.6.2/NuvioTV-webOS-1.6.2.ipk",
+      sha256: SHA
+    })
   );
 });
 
