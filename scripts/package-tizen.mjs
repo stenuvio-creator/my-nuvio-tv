@@ -1,7 +1,7 @@
 import { access, cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { constants as fsConstants } from "node:fs";
+import { constants as fsConstants, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1152,7 +1152,18 @@ async function packageTizen() {
 }
 
 // Only run the packager as a script; tests import the module's pieces.
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath on both sides: argv[1] can be a symlink (or a path under one),
+// and a plain string compare would then skip packaging with no output at all.
+export function isCliEntry(argv1, moduleUrl) {
+  if (!argv1) return false;
+  try {
+    return realpathSync(argv1) === realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
+
+if (isCliEntry(process.argv[1], import.meta.url)) {
   try {
     await packageTizen();
   } catch (error) {
