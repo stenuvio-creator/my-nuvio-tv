@@ -74,6 +74,7 @@ export function createHomeScreenMethods22() {
                     type: catalog.type,
                     skip: 0,
                     skipStep: catalog.skipStep,
+                    extraArgs: catalog.extraArgs,
                     supportsSkip: catalog.supportsSkip !== false,
                     forceRefresh
                   }),
@@ -226,6 +227,7 @@ export function createHomeScreenMethods22() {
                     type: row.type,
                     skip: 0,
                     skipStep: row.skipStep,
+                    extraArgs: row.extraArgs,
                     supportsSkip: row.supportsSkip !== false
                   }),
                   HOME_ROW_RETRY_TIMEOUT_MS,

@@ -7,6 +7,12 @@ globalThis.localStorage = {
   removeItem() {}
 };
 
+// Pin the UI language so localized language names are deterministic on
+// non-English systems (navigator.language otherwise leaks the machine locale).
+Object.defineProperty(globalThis, "navigator", {
+  value: { language: "en", languages: ["en"] },
+  configurable: true
+});
 const { Environment } = await import("../../../platform/environment.js");
 const { PlayerController } = await import("../../../core/player/playerController.js");
 const { createPlayerScreenMethods12 } =

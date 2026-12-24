@@ -1,6 +1,5 @@
 import { renderCustomPosterSettings } from "./settingsCustomPosterSection.js";
 import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
-/* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
 // Android LayoutSettingsScreen: the same sections, rows, order and visibility rules.
@@ -48,7 +47,7 @@ export function layoutFocusedPosterHasOptions(layout = {}) {
 }
 
 export function renderLayoutMarkup(model) {
-  const { isModernSidebarBlurAvailable, HOME_LAYOUT_OPTIONS, SECTION_META, t, escapeHtml } = internals;
+  const { isModernSidebarBlurAvailable, HOME_LAYOUT_OPTIONS, SECTION_META, t } = internals;
   const expanded = this.expandedSections.layout;
   const layout = model.layout;
   const selectedLayout = String(layout.homeLayout || "").toLowerCase();
@@ -112,7 +111,7 @@ export function renderLayoutMarkup(model) {
   if (model.experience?.mode === "ESSENTIAL") {
     return `
             ${this.renderSectionHeader({
-              ...SECTION_META.find((item) => item.id === "layout"),
+              labelKey: "layout_title",
               subtitleKey: "layout_selection_subtitle"
             })}
             <div class="settings-group-card"><div class="settings-stack">${homeLayoutBody}</div></div>`;

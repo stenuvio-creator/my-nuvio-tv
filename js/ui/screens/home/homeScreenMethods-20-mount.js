@@ -63,6 +63,7 @@ export function createHomeScreenMethods20() {
       // Preserved/route-resumed Home already has a settled CW surface. The cold
       // path below replaces this with the snapshot-aware initial state.
       this.continueWatchingInitialResolved = true;
+      this.homeStableGateReleased = true;
       if (returnFocusState?.layoutMode) {
         this.pendingBackFocusState = returnFocusState;
       } else if (!navigationContext?.isBackNavigation) {
@@ -119,7 +120,7 @@ export function createHomeScreenMethods20() {
         );
       }
       const canResumePreservedTvHome = Boolean(
-        (Platform.isTizen() || Platform.isWebOS()) &&
+        Platform.isTv() &&
         isHomeRouteReturn &&
         this.homeDomPreserved &&
         this.hasLoadedOnce &&
@@ -226,6 +227,8 @@ export function createHomeScreenMethods20() {
       this.homeLoadToken = (this.homeLoadToken || 0) + 1;
       this.hasAppliedInitialContinueWatchingFocus = false;
       this.isInitialHomeLoading = true;
+      this.homeStableGateReleased = false;
+      this.homeCatalogsExpected = true;
       this.ensureStartupSyncSubscription();
       this.layoutPrefs = LayoutPreferences.get();
       this.renderedSyncSensitiveSignature = this.buildSyncSensitiveHomeSignature();
@@ -265,7 +268,7 @@ export function createHomeScreenMethods20() {
       // The cold path below loads rows for this exact route target; remember it
       // so a later mount only reuses rows when the target is unchanged.
       this.loadedMenuId = getActiveMenuId();
-      this.scheduleInitialHomeLoadTimeout(loadToken);
+      this.scheduleInitialHomeLoadTimeout();
       void this.loadData({ background: false })
         .then(() => {
           if (loadToken !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {

@@ -7,6 +7,12 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, String(value)),
   removeItem: (key) => storage.delete(key)
 };
+// Pin the UI language so the localized number formatting is deterministic on
+// non-English systems (navigator.language otherwise leaks the machine locale).
+Object.defineProperty(globalThis, "navigator", {
+  value: { language: "en", languages: ["en"] },
+  configurable: true
+});
 const { nextRatingValue, formatRating } = await import("../js/ui/components/ratingDialog.js");
 
 // Android RatingStars select() and formatRating (c4b07d284).

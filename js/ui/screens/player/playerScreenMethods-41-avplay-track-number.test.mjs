@@ -8,6 +8,12 @@ globalThis.localStorage = {
   removeItem: (key) => stored.delete(key)
 };
 
+// Pin the UI language so localized language names are deterministic on
+// non-English systems (navigator.language otherwise leaks the machine locale).
+Object.defineProperty(globalThis, "navigator", {
+  value: { language: "en", languages: ["en"] },
+  configurable: true
+});
 const { createPlayerScreenMethods41 } =
   await import("./playerScreenMethods-41-build-subtitle-track-signature.js");
 const { getEmbeddedSubtitleSupportState } =
