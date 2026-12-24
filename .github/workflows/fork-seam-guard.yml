@@ -1,0 +1,52 @@
+name: Fork seam guard
+
+# Blocking home of the fork conventions (docs/fork-code-conventions.md):
+# every touched upstream-owned file must sit inside the declared fork surface
+# (scripts/fork-seams.json), so upstream merges stay clean. The sync workflow
+# runs the same script inline for reporting only — here a violation is a red
+# check on fork-originated changes, i.e. review time.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  seam-guard:
+    name: Guard the declared fork surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Upstream is read-only input: the same tag refspec as the sync
+      # workflow, so the tags live in one namespace and never collide with
+      # the fork's own release tags.
+      - name: Add the upstream remote and fetch its release tags
+        run: |
+          git remote add upstream https://github.com/NuvioMedia/NuvioTVSmart.git
+          git fetch upstream '+refs/tags/*:refs/upstream-tags/*'
+
+      # The last synced tag is the newest upstream tag already merged here;
+      # the guard diffs the checkout's tree against it. A checkout where no
+      # synced tag is reachable means the guard has no baseline: fail loudly
+      # instead of silently passing a check that checked nothing.
+      - name: Run the seam guard against the last synced upstream tag
+        run: |
+          TAG=$(git for-each-ref --merged HEAD --sort=-version:refname --format '%(refname)' refs/upstream-tags | head -n 1)
+          if [ -z "$TAG" ]; then
+            echo "No synced upstream tag is reachable from HEAD; the seam guard has no baseline." >&2
+            exit 1
+          fi
+          echo "Last synced upstream tag: $TAG"
+          node scripts/fork-seam-guard.mjs "$TAG"

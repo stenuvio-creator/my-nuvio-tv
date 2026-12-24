@@ -1,0 +1,356 @@
+{
+  "seams": [
+    {
+      "path": ".agents/README.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/architecture.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/build-and-release.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/codebase-map.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/conventions.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/domain-glossary.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/pitfalls.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/testing.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".agents/workflows.md",
+      "reason": "fork docs: agent working reference (.agents/) added by the fork"
+    },
+    {
+      "path": ".github/workflows/release-platform-artifacts.yml",
+      "reason": "fork identity: release artifacts publish the fork's package names and repository"
+    },
+    {
+      "path": ".github/workflows/sync-upstream.yml",
+      "reason": "fork sync automation: weekly gated merge of upstream releases into main"
+    },
+    {
+      "path": "AGENT.md",
+      "reason": "fork docs: operating manual for agents working in this fork"
+    },
+    {
+      "path": "appinfo.json",
+      "reason": "fork version field: fork release version kept by the sync version rule"
+    },
+    {
+      "path": "css/components-70.css",
+      "reason": "sidebar menu pages feature: fork-owned CSS for the menu editor and menu pages"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-24-fork-release-auto-update.md",
+      "reason": "fork docs: plan record for the fork's release-update work"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-24-upstream-auto-sync.md",
+      "reason": "fork docs: plan record for the fork's upstream-sync work"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-24-fork-release-auto-update-design.md",
+      "reason": "fork docs: design record for the fork's release-update work"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-24-upstream-auto-sync-design.md",
+      "reason": "fork docs: design record for the fork's upstream-sync work"
+    },
+    {
+      "path": "js/bootstrap/renderAppShell.js",
+      "reason": "menu editor feature: adds the menuEditor screen container to the app shell"
+    },
+    {
+      "path": "js/core/addons/homeCatalogLoadOrder.test.mjs",
+      "reason": "adapted upstream test: menu-scoped catalog descriptors in the load order"
+    },
+    {
+      "path": "js/core/update/appUpdateService.js",
+      "reason": "fork update channel: self-updater resolves releases through the releaseSource seam"
+    },
+    {
+      "path": "js/core/update/homebrewUpdateInstaller.test.mjs",
+      "reason": "fork update channel: adapted upstream test for releaseSource URLs"
+    },
+    {
+      "path": "js/core/update/releaseSource.js",
+      "reason": "fork update channel: fork-owned releaseSource seam (the fork's GitHub release URLs)"
+    },
+    {
+      "path": "js/core/update/releaseSource.test.mjs",
+      "reason": "fork update channel: tests the releaseSource seam"
+    },
+    {
+      "path": "js/core/update/tizenSelfUpdate.test.mjs",
+      "reason": "fork update channel: adapted upstream test for releaseSource URLs"
+    },
+    {
+      "path": "js/data/local/sidebarMenuStore.js",
+      "reason": "sidebar menu pages feature: fork-owned store for custom menu configuration"
+    },
+    {
+      "path": "js/data/local/sidebarMenuStore.test.mjs",
+      "reason": "sidebar menu pages feature: tests the custom menu store"
+    },
+    {
+      "path": "js/ui/components/sidebarMenuIcons.js",
+      "reason": "sidebar menu pages feature: fork-owned icon set for custom menus"
+    },
+    {
+      "path": "js/ui/components/sidebarNavigationHelpers-01-root-sidebar-items.js",
+      "reason": "sidebar menu pages: sidebar items build from the menu store — declared surface"
+    },
+    {
+      "path": "js/ui/components/sidebarNavigationHelpers-02-get-sidebar-avatar-catalog.js",
+      "reason": "sidebar menu pages: menu route activation and selection — declared surface"
+    },
+    {
+      "path": "js/ui/navigation/forkRoutes.js",
+      "reason": "route seam module (Task 6): fork screens register behind this registry"
+    },
+    {
+      "path": "js/ui/navigation/forkRoutes.test.mjs",
+      "reason": "route seam module (Task 6): tests the fork route entries"
+    },
+    {
+      "path": "js/ui/navigation/homeRouteMode.js",
+      "reason": "menu-mode fork helper: active menu id for the Home screen family"
+    },
+    {
+      "path": "js/ui/navigation/router.js",
+      "reason": "route seam call site: spreads forkRouteEntries() into the route table"
+    },
+    {
+      "path": "js/ui/screens/home/homeContinueWatchingLoad.js",
+      "reason": "menu-mode fork delta: Continue Watching loads on the menu route too — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeForkMenuMode.js",
+      "reason": "menu-mode seam module (Task 6): fork custom-menu rules for the Home family"
+    },
+    {
+      "path": "js/ui/screens/home/homeForkMenuMode.test.mjs",
+      "reason": "menu-mode seam module (Task 6): tests the custom-menu rules"
+    },
+    {
+      "path": "js/ui/screens/home/homeHeroMdbListLoad.js",
+      "reason": "menu-mode fork delta: hero rating loads accept the menu route — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeRouteReturnSettle.test.mjs",
+      "reason": "harness stub: stubs isHomeLikeRoute for the menu route (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenHelpers-13-continue-watching-stream-params.js",
+      "reason": "residual inline fork block — declared surface, see design"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenHelpers-15-create-poster-card-markup.js",
+      "reason": "menu-mode fork delta: poster deferral accepts the menu route — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-01-get-route-state-key.js",
+      "reason": "menu-mode fork delta: per-menu route state key — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-03-is-scroll-animation-active.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-04-get-hero-focus-delay.js",
+      "reason": "residual inline fork block — declared surface, see design"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-15-schedule-focused-poster-flow.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-16-get-modern-main-aligned-scroll-target.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-19-handle-home-dpad.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-20-mount.js",
+      "reason": "menu-mode fork delta: calls the homeForkMenuMode seam (reset/flat rules) — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-21-load-data.js",
+      "reason": "residual inline fork block — declared surface, see design"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-22-pick-initial-hero.js",
+      "reason": "menu-mode fork delta: flat-menu row merge and per-menu collections gate — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-23-render.js",
+      "reason": "residual inline fork block — declared surface, see design"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-24-schedule-home-lazy-image-hydration.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-27-enrich-continue-watching.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-28-on-key-down.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeScreenMethods-29-setup-modern-track-scroll-pagination.js",
+      "reason": "menu-mode fork delta: menu route acceptance — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/homeSplashFirstCards.test.mjs",
+      "reason": "harness stub: stubs the fork seam imports for the Home factory (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/home/homeUtils.js",
+      "reason": "menu-mode fork delta: catalog row titles carry the addon suffix — declared surface"
+    },
+    {
+      "path": "js/ui/screens/home/modernHomeLayout.js",
+      "reason": "menu-mode fork delta: catalog row titles carry the addon suffix, flat rows skip it — declared surface"
+    },
+    {
+      "path": "js/ui/screens/menuEditor/menuEditorRenameDialog.test.mjs",
+      "reason": "menu editor feature: tests the rename dialog"
+    },
+    {
+      "path": "js/ui/screens/menuEditor/menuEditorScreen.js",
+      "reason": "menu editor feature: fork-owned editor screen for custom menus"
+    },
+    {
+      "path": "js/ui/screens/player/playerScreenMethods-41-avplay-track-number.test.mjs",
+      "reason": "locale pin: navigator.language pinned so language names are deterministic (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/player/playerScreenMethods-41-manifest-audio-metadata.test.mjs",
+      "reason": "locale pin: navigator.language pinned so language names are deterministic (adapted upstream test)"
+    },
+    {
+      "path": "js/ui/screens/settings/settingsForkRows.js",
+      "reason": "settings seam module (Task 5): fork settings rows register behind this registry"
+    },
+    {
+      "path": "js/ui/screens/settings/settingsForkRows.test.mjs",
+      "reason": "settings seam module (Task 5): tests the fork rows registry"
+    },
+    {
+      "path": "js/ui/screens/settings/settingsLayoutActions.js",
+      "reason": "settings seam call site: registers fork actions via registerSettingsForkActions"
+    },
+    {
+      "path": "js/ui/screens/settings/settingsLayoutMarkup.js",
+      "reason": "settings seam call site: renders fork rows via settingsForkLayoutRowsHtml"
+    },
+    {
+      "path": "package-lock.json",
+      "reason": "fork version field: fork release version kept by the sync version rule"
+    },
+    {
+      "path": "package.json",
+      "reason": "fork version field: fork release version kept by the sync version rule"
+    },
+    {
+      "path": "scripts/package-tizen.mjs",
+      "reason": "fork identity: Tizen packaging builds the MyNuvio001 package identity"
+    },
+    {
+      "path": "scripts/release-build-poller.mjs",
+      "reason": "fork update channel: release poller defaults to the fork's releases repo"
+    },
+    {
+      "path": "scripts/test-fork-behavior-pins.mjs",
+      "reason": "fork seam pins: guards the seam call sites of Tasks 5-6"
+    },
+    {
+      "path": "scripts/test-rating-dialog-values.mjs",
+      "reason": "locale pin: navigator.language pinned so number formatting is deterministic"
+    },
+    {
+      "path": "scripts/test-release-source-consistency.mjs",
+      "reason": "fork update channel: pins the releaseSource seam's URL rules across platforms"
+    },
+    {
+      "path": "scripts/test-release-workflow-tizen-glob.mjs",
+      "reason": "fork identity: pins the fork's WGT artifact glob in the release workflow"
+    },
+    {
+      "path": "scripts/test-search-profile-isolation.mjs",
+      "reason": "harness stub: stubs the forkRouteEntries seam (adapted upstream test)"
+    },
+    {
+      "path": "scripts/test-subtitle-option-labels.mjs",
+      "reason": "locale pin: navigator.language pinned so language names are deterministic"
+    },
+    {
+      "path": "scripts/test-tizen-package-identity.mjs",
+      "reason": "fork identity: pins the fork's Tizen package identity"
+    },
+    {
+      "path": "scripts/test-upstream-sync-workflow.mjs",
+      "reason": "fork sync automation: pins the sync workflow's behavior"
+    },
+    {
+      "path": "scripts/test-upstream-sync.mjs",
+      "reason": "fork sync automation: tests the sync helpers"
+    },
+    {
+      "path": "scripts/test-watch-progress-player-parity.mjs",
+      "reason": "adapted upstream test: expects the webOS playback buffer stop hook"
+    },
+    {
+      "path": "scripts/test-webos-app-updater.mjs",
+      "reason": "fork update channel: adapted upstream test for the fork's release URL allowlist"
+    },
+    {
+      "path": "scripts/upstream-sync.mjs",
+      "reason": "fork sync automation: upstream tag detection and fork-version restore helpers"
+    },
+    {
+      "path": "services/webos/src/appUpdateInstaller.js",
+      "reason": "fork update channel: webOS updater allowlist pinned to the fork's release URLs"
+    },
+    {
+      "path": "services/webos/src/playbackBuffer.js",
+      "reason": "pinned-cursor fix: small range probes past a pinned ring window go direct — droppable when upstream fixes it"
+    },
+    {
+      "path": "vega/src/update.test.mjs",
+      "reason": "fork update channel: adapted upstream test for releaseSource URLs"
+    },
+    {
+      "path": "vega/src/vegaUpdateLoader.test.mjs",
+      "reason": "fork update channel: adapted upstream test for releaseSource URLs"
+    },
+    {
+      "path": "vega/update/bootstrap.js",
+      "reason": "fork update channel: Vega bootstrap resolves releases through the releaseSource seam"
+    },
+    {
+      "path": "vega/update/store.js",
+      "reason": "fork update channel: Vega store validates packages from the releaseSource seam"
+    }
+  ]
+}

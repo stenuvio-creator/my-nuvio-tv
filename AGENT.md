@@ -14,6 +14,7 @@ This working copy is a personal fork of `NuvioMedia/NuvioTVSmart`: upstream merg
 - **Small commits** with `type(scope): summary` (lowercase conventional commits) and a body that says _why_. Local commits are fine. **Never** `git push`, force-push or open a PR unless explicitly asked. No `git reset --hard` / `git clean` on uncommitted work.
 - **No secrets in the repo** — `local.properties` (API keys) stays untracked; never copy keys into code or tests.
 - **Simple solutions** — no new dependencies or architecture unless genuinely needed. Verify library APIs against their docs; don't invent them.
+- **Fork code follows [docs/fork-code-conventions.md](docs/fork-code-conventions.md)** — new behavior in fork-owned files; upstream files only through the declared seams in `scripts/fork-seams.json`.
 - **Don't touch** packaged app identifiers, signing or release flow (appinfo/config.xml ids, update manifests) without explicit approval.
 - Work inside this project folder; don't modify files outside it unless asked.
 
