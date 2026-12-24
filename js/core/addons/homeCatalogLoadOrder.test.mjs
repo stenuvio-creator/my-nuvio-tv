@@ -70,7 +70,7 @@ test("Home load slices the selected descriptors into the first batch", () => {
   );
   assert.match(
     source,
-    /selectHomeCatalogDescriptorsToLoad\(uniqueCatalogDescriptors, HomeCatalogStore\.get\(\)\)/
+    /selectHomeCatalogDescriptorsToLoad\(menuScopedDescriptors, HomeCatalogStore\.get\(\)\)/
   );
   assert.match(
     source,
