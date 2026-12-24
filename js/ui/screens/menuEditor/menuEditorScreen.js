@@ -1,4 +1,5 @@
 import { I18n } from "../../../i18n/index.js";
+import { Platform } from "../../../platform/index.js";
 import { ScreenUtils } from "../../navigation/screen.js";
 import { Router } from "../../navigation/routerState.js";
 import { scrollFocusedIntoContainer } from "../../navigation/scrollFocusedIntoContainer.js";
@@ -419,7 +420,10 @@ export const MenuEditorScreen = {
                  spellcheck="false"
                  value="${escapeHtml(this.dialog.value)}" />
           <div class="menu-editor-dialog-hint">${escapeHtml(
-            t("menu_editor_dialog_hint", "OK saves, Back cancels")
+            t(
+              "menu_editor_dialog_hint",
+              "Type the name, then press Done or Enter to save. Back cancels."
+            )
           )}</div>
         </div>
       </div>`
@@ -917,6 +921,20 @@ export const MenuEditorScreen = {
     const isBack = code === 27 || code === 461 || code === 10009 || key === "Escape";
 
     if (this.dialog) {
+      const nativeCode = Number(event?.originalKeyCode || code);
+      if (Platform.isTizen() && (nativeCode === 65376 || nativeCode === 65385)) {
+        // Samsung's IME reports Done/Cancel instead of the remote Enter/Back,
+        // and the remote OK with the field focused only opens that keyboard.
+        // Done confirms the rename like Enter; Cancel ends the editing session
+        // but keeps the dialog so the typed name survives the next OK.
+        if (nativeCode === 65376) {
+          event?.preventDefault?.();
+          this.saveDialog();
+        } else {
+          this.container?.querySelector(".menu-editor-dialog-input")?.blur?.();
+        }
+        return;
+      }
       if (isEnter) {
         event?.preventDefault?.();
         this.saveDialog();
