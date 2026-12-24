@@ -1,5 +1,7 @@
 import { I18n } from "../../i18n/index.js";
 
+import { Router } from "../navigation/routerState.js";
+
 import { BoundedCache } from "../../core/util/boundedCache.js";
 
 import { SidebarMenuStore, getVisibleSidebarMenuEntries } from "../../data/local/sidebarMenuStore.js";
