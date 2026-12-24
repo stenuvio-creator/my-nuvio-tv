@@ -48,6 +48,8 @@ function buildHome({ bootActive = false } = {}) {
     "ensureHeroMdbListRatings",
     "getActiveMenuId",
     "SidebarMenuStore",
+    "isHomeLikeRoute",
+    "getForkRouteAlias",
     `${releaseSource}\n${renderSource}\nreturn { ...createHomeScreenMethods04(), render: createHomeScreenMethods23().render };`
   )(
     internals,
@@ -62,7 +64,9 @@ function buildHome({ bootActive = false } = {}) {
     () => true,
     async () => {},
     () => "",
-    { getMenu: () => null, get: () => ({ menus: [] }) }
+    { getMenu: () => null, get: () => ({ menus: [] }) },
+    (route) => route === "home" || route === "menu",
+    (route) => (route ? "menu" : "home")
   );
   const screen = stubs({
     layoutMode: "modern",

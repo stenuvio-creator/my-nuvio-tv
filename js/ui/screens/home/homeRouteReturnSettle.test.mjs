@@ -22,6 +22,7 @@ function buildScreen({ settleMs = 20 } = {}) {
     console,
     setTimeout,
     clearTimeout,
+    isHomeLikeRoute: (route) => route === "home" || route === "menu",
     internals: {
       Router: { getCurrent: () => "home" },
       addonRepository: {},

@@ -33,6 +33,7 @@ async function setup(platform = "browser") {
       remove: (key) => storage.delete(key)
     },
     HomeScreen: emptyScreen,
+    forkRouteEntries: (homeScreen) => ({ menu: homeScreen, menuEditor: undefined }),
     MetaDetailsScreen: emptyScreen,
     ProfileSelectionScreen: emptyScreen,
     Platform: {

@@ -1,4 +1,5 @@
 import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { getForkRouteAlias } from "../../navigation/forkRoutes.js";
 import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
 import { posterLabelsEnabledForLayout } from "../../../data/local/layoutPreferences.js";
 import { ensureHeroMdbListRatings } from "./homeHeroMdbListLoad.js";
@@ -287,7 +288,7 @@ export function createHomeScreenMethods23() {
       const nextMarkup = `
           <div class="home-shell home-screen-shell ${layoutClass}"${sizingStyle ? ` style="${escapeAttribute(sizingStyle)}"` : ""}>
             ${renderRootSidebar({
-              selectedRoute: getActiveMenuId() ? "menu" : "home",
+              selectedRoute: getForkRouteAlias(),
               profile: this.sidebarProfile,
               layout: this.layoutPrefs,
               expanded: Boolean(this.sidebarExpanded),
@@ -413,7 +414,7 @@ export function createHomeScreenMethods23() {
         this.teardownContinueWatchingProgressiveRendering();
         this.invalidateNavigationModel();
         bindRootSidebarEvents(this.container, {
-          currentRoute: getActiveMenuId() ? "menu" : "home",
+          currentRoute: getForkRouteAlias(),
           onSelectedAction: () => this.closeSidebarToContent(),
           onExpandSidebar: () => this.openSidebar()
         });

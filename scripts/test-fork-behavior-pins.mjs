@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+import { forkRouteEntries } from "../js/ui/navigation/forkRoutes.js";
+
 const rootUrl = new URL("..", import.meta.url);
 
 async function readSource(relativePath) {
@@ -9,12 +11,13 @@ async function readSource(relativePath) {
 }
 
 test("router keeps the fork routes", async () => {
+  const homeScreen = { name: "HomeScreen" };
+  const entries = forkRouteEntries(homeScreen);
+  assert.ok(Object.hasOwn(entries, "menu"), "forkRouteEntries lost the menu route");
+  assert.ok(Object.hasOwn(entries, "menuEditor"), "forkRouteEntries lost the menuEditor route");
+  assert.equal(entries.menu, homeScreen, "menu pages must reuse Home");
   const source = await readSource("js/ui/navigation/router.js");
-  assert.ok(source.includes("menuEditor"), "router.js lost the menuEditor route");
-  assert.ok(
-    source.includes("menu: HomeScreen"),
-    "router.js lost the menu route for custom sidebar menus"
-  );
+  assert.ok(source.includes("forkRouteEntries("), "router.js lost the forkRouteEntries seam call");
 });
 
 test("settings keeps the Custom menus entry", async () => {

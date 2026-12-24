@@ -1,4 +1,6 @@
 import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
+import { isFlatMenuLayout, resetHomeForMenuChange } from "./homeForkMenuMode.js";
 import * as internals from "./homeScreenContext.js";
 import { catalogRequiredExtraDefaults } from "../../../core/addons/homeCatalogs.js";
 import { startHomeContinueWatchingLoad } from "./homeContinueWatchingLoad.js";
@@ -84,15 +86,13 @@ export function createHomeScreenMethods21() {
       // Android keeps this presentation state outside the Home data flow.
       this.sidebarExpanded = Boolean(this.sidebarExpanded);
       this.layoutMode = String(prefs.homeLayout || "classic").toLowerCase();
-      const flatMenuId = getActiveMenuId();
-      if (flatMenuId && SidebarMenuStore.getMenu(flatMenuId)?.viewMode === "flat") {
-        // Flat menu pages always render through the grid pipeline.
+      if (isFlatMenuLayout(getActiveMenuId())) {
         this.layoutMode = "grid";
       }
       const nextUpSeedOptions = getContinueWatchingNextUpSeedOptions();
       const watchedItemsPromise = watchedItemsRepository.getAll(2000).catch(() => []);
       watchedItemsPromise.then((watchedItems) => {
-        if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+        if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
           return;
         }
         this.watchedItems = Array.isArray(watchedItems) ? watchedItems : [];
@@ -128,9 +128,8 @@ export function createHomeScreenMethods21() {
       // slow addon or Trakt call never blocks catalog rows. The section paints
       // from the cached snapshot when available, or raw progress before enrichment.
 
-      const activeMenuForCw = getActiveMenuId();
-      const menuContinueWatchingAllowed = !activeMenuForCw || SidebarMenuStore.getMenu(activeMenuForCw)?.includeContinueWatching !== false;
-      if (menuContinueWatchingAllowed) {
+      resetHomeForMenuChange(this);
+      if (this.menuContinueWatchingAllowed) {
         startHomeContinueWatchingLoad.call(this, {
           token,
           watchedItemsPromise,
@@ -148,12 +147,6 @@ export function createHomeScreenMethods21() {
           suppressContinueWatchingLoading,
           hasExistingContinueWatchingDisplay
         });
-      } else {
-        // The menu page turned Continue Watching off: never populate it.
-        this.continueWatchingDisplay = [];
-        this.continueWatchingLoading = false;
-        this.continueWatchingInitialResolved = true;
-        this.continueWatchingHydratedFromSnapshot = false;
       }
 
       const addons = refreshManifests
@@ -277,7 +270,7 @@ export function createHomeScreenMethods21() {
       const initialRowsPromise = this.fetchCatalogRows(initialDescriptors, {
         allowLoading: true,
         onRow: (row) => {
-          if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+          if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
             return;
           }
           // Progressive first paint exists for a cold load with nothing on screen.
@@ -311,12 +304,7 @@ export function createHomeScreenMethods21() {
           readSnapshotWithTimeout({ key: homeCatalogSnapshotKey }),
           initialRowsPromise.then(() => null).catch(() => null)
         ]);
-        if (
-          cachedRows?.length &&
-          token === this.homeLoadToken &&
-          (Router.getCurrent() === "home" || Router.getCurrent() === "menu") &&
-          !this.hasLoadedOnce
-        ) {
+        if (cachedRows?.length && token === this.homeLoadToken && isHomeLikeRoute(Router.getCurrent()) && !this.hasLoadedOnce) {
           this.loadedProfileId = String(ProfileManager.getActiveProfileId() || "");
           this.rows = this.sortAndFilterRows(cachedRows, this.collections);
           this.heroCandidates = uniqueById(this.collectHeroCandidates(this.rows));
@@ -434,7 +422,7 @@ export function createHomeScreenMethods21() {
       });
       const previousSidebarProfileSignature = buildSidebarProfileSignature(this.sidebarProfile);
       sidebarProfilePromise.then((profile) => {
-        if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+        if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
           return;
         }
         if (profile && buildSidebarProfileSignature(profile) !== previousSidebarProfileSignature) {
@@ -451,7 +439,7 @@ export function createHomeScreenMethods21() {
           // Publish completed rows independently; requestBackgroundRender keeps
           // the legacy-TV render delay and navigation deferral in effect.
           onRow: (row) => {
-            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+            if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
               return;
             }
             const combinedByKey = new Map((this.rows || []).map((entry) => [entry.homeCatalogKey, entry]));
@@ -466,7 +454,7 @@ export function createHomeScreenMethods21() {
           }
         })
           .then((extraRows) => {
-            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+            if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
               return;
             }
             this.loadedHomeRouteInputSignature = routeInputSignature;
@@ -492,7 +480,7 @@ export function createHomeScreenMethods21() {
       if (this.layoutMode !== "modern") {
         this.enrichHero(this.heroCandidates[0] || null)
           .then(() => {
-            if (token !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+            if (token !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
               return;
             }
             this.applyHeroToDom();

@@ -7,7 +7,7 @@ import { SyncCodeScreen } from "../screens/account/syncCodeScreen.js";
 import { ProfileSelectionScreen } from "../../core/profile/profileSelectionScreen.js";
 import { ExperienceModeSelectionScreen } from "../screens/onboarding/experienceModeSelectionScreen.js";
 import { EssentialAddonSetupScreen } from "../screens/onboarding/essentialAddonSetupScreen.js";
-import { MenuEditorScreen } from "../screens/menuEditor/menuEditorScreen.js";
+import { forkRouteEntries } from "./forkRoutes.js";
 import { Platform } from "../../platform/index.js";
 import { TizenCapabilities } from "../../platform/tizen/tizenCapabilities.js";
 import { markBootTiming } from "../../core/diagnostics/bootTiming.js";
@@ -161,9 +161,7 @@ Object.assign(Router, {
   pendingPostPlayNavigation: null,
   routes: {
     home: HomeScreen,
-    // Custom sidebar menu pages reuse the Home screen (rows filtered by the
-    // menu's addon selection, params.menuId picks the menu).
-    menu: HomeScreen,
+    ...forkRouteEntries(HomeScreen),
     player: createPlayerRoute(),
     account: AccountScreen,
     authQrSignIn: AuthQrSignInScreen,
@@ -194,7 +192,6 @@ Object.assign(Router, {
     folderDetail: createFolderDetailRoute(),
     collections: createCollectionsRoute(),
     collectionEditor: createCollectionEditorRoute(),
-    menuEditor: MenuEditorScreen,
     watchParty: createWatchPartyRoute()
   },
   ...createRouterMethods01(),

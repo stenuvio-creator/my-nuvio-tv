@@ -1,5 +1,6 @@
 import { getActiveMenuId } from "../../navigation/homeRouteMode.js";
-import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
+import { isHomeLikeRoute } from "../../navigation/forkRoutes.js";
+import { isFlatMenuLayout, resetHomeForMenuChange } from "./homeForkMenuMode.js";
 import { nextShuffleVisit } from "../../../core/player/episodeShuffle.js";
 import * as internals from "./homeScreenContext.js";
 
@@ -94,13 +95,7 @@ export function createHomeScreenMethods20() {
         this.sidebarProfile = null;
         this.savedFocusStates = {};
       }
-      // Custom menu pages never reuse rows loaded for a different target (the
-      // stock Home tab or another menu): a menu id change forces the cold path.
-      if (getActiveMenuId() !== String(this.loadedMenuId || "")) {
-        this.hasLoadedOnce = false;
-        this.hasAppliedInitialContinueWatchingFocus = false;
-        this.savedFocusStates = {};
-      }
+      resetHomeForMenuChange(this);
       if (returnFocusState?.layoutMode) {
         this.savedFocusStates = {
           ...(this.savedFocusStates || {}),
@@ -233,8 +228,7 @@ export function createHomeScreenMethods20() {
       this.layoutPrefs = LayoutPreferences.get();
       this.renderedSyncSensitiveSignature = this.buildSyncSensitiveHomeSignature();
       this.layoutMode = String(this.layoutPrefs.homeLayout || "classic").toLowerCase();
-      const flatMenuId = getActiveMenuId();
-      if (flatMenuId && SidebarMenuStore.getMenu(flatMenuId)?.viewMode === "flat") {
+      if (isFlatMenuLayout(getActiveMenuId())) {
         this.layoutMode = "grid";
       }
       this.rows = [];
@@ -242,13 +236,8 @@ export function createHomeScreenMethods20() {
       this.watchedTitleIds = new Set();
       this.continueWatchingDisplay = readContinueWatchingDisplaySnapshot(watchProgressRepository.getContinueWatchingSourceKey());
       this.continueWatchingHydratedFromSnapshot = Boolean(this.continueWatchingDisplay.length);
-      const activeCwMenuId = getActiveMenuId();
-      const menuContinueWatchingAllowed = !activeCwMenuId || SidebarMenuStore.getMenu(activeCwMenuId)?.includeContinueWatching !== false;
-      if (!menuContinueWatchingAllowed) {
-        this.continueWatchingDisplay = [];
-        this.continueWatchingHydratedFromSnapshot = false;
-      }
-      const continueWatchingEnabled = this.layoutPrefs?.continueWatchingEnabled !== false && menuContinueWatchingAllowed;
+      resetHomeForMenuChange(this);
+      const continueWatchingEnabled = this.layoutPrefs?.continueWatchingEnabled !== false && this.menuContinueWatchingAllowed;
       this.continueWatchingInitialResolved = !continueWatchingEnabled || this.continueWatchingHydratedFromSnapshot;
       // Keep a focusable CW row in the first Home paint while the cold source is
       // being resolved. This mirrors Android's stable initial presentation and
@@ -265,13 +254,10 @@ export function createHomeScreenMethods20() {
       // snapshot above is the first paint; keep the route and remote navigation
       // responsive while the existing progressive loader fills the rows.
       const loadToken = this.homeLoadToken;
-      // The cold path below loads rows for this exact route target; remember it
-      // so a later mount only reuses rows when the target is unchanged.
-      this.loadedMenuId = getActiveMenuId();
       this.scheduleInitialHomeLoadTimeout();
       void this.loadData({ background: false })
         .then(() => {
-          if (loadToken !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+          if (loadToken !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
             return;
           }
           if (this.homeBackgroundRefreshPending) {
@@ -290,7 +276,7 @@ export function createHomeScreenMethods20() {
           });
         })
         .catch((error) => {
-          if (loadToken !== this.homeLoadToken || (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")) {
+          if (loadToken !== this.homeLoadToken || !isHomeLikeRoute(Router.getCurrent())) {
             return;
           }
           this.releaseInitialHomeLoading({ force: true });
@@ -319,7 +305,7 @@ export function createHomeScreenMethods20() {
         token !== this.homeLoadToken ||
         requestId !== this.watchedTitleProjectionRequestId ||
         this.watchedItems !== baseWatchedItems ||
-        (Router.getCurrent() !== "home" && Router.getCurrent() !== "menu")
+        !isHomeLikeRoute(Router.getCurrent())
       ) {
         return;
       }
