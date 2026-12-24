@@ -23,9 +23,9 @@ const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
 );
 const requireFromRoot = createRequire(import.meta.url);
 
-const appName = "Nuvio";
-const defaultTizenPackageId = "NuvioTV001";
-const defaultTizenAppId = "NuvioTV001.NuvioTV";
+export const appName = "My Nuvio TV";
+export const defaultTizenPackageId = "MyNuvio001";
+export const defaultTizenAppId = "MyNuvio001.NuvioTV";
 const defaultWidgetUri = "https://nuvio.tv";
 const tizenEngineFsServiceRelativePath = "services/tizen/enginefs-service.js";
 const tizenEngineFsRuntimeDirRelativePath = "services/tizen/runtime";
@@ -95,7 +95,7 @@ async function assertDistExists() {
   }
 }
 
-function buildConfigXml({
+export function buildConfigXml({
   appId,
   packageId,
   version,
@@ -140,7 +140,7 @@ function buildConfigXml({
 `
     : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="${defaultWidgetUri}" version="${version}" viewmodes="maximized">
+<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="${defaultWidgetUri}/${packageId}" version="${version}" viewmodes="maximized">
   <access origin="*" subdomains="true"/>
   <tizen:application id="${appId}" package="${packageId}" required_version="${compatibilityPolicy.tizenInstallMinimumVersion}"/>
   <author href="${defaultWidgetUri}">Nuvio</author>
@@ -1151,10 +1151,13 @@ async function packageTizen() {
   );
 }
 
-try {
-  await packageTizen();
-} catch (error) {
-  console.error("\nTizen packaging failed:");
-  console.error(error);
-  process.exit(1);
+// Only run the packager as a script; tests import the module's pieces.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await packageTizen();
+  } catch (error) {
+    console.error("\nTizen packaging failed:");
+    console.error(error);
+    process.exit(1);
+  }
 }
