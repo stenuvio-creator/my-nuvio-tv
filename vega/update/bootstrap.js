@@ -1,5 +1,6 @@
 import { hasVegaPackage, isRemoteAppVersionNewer } from "../../js/core/update/appUpdateService.js";
 import { packageFor, slot, verifiedArchive } from "./store.js";
+import { latestReleaseApiUrl } from "../../js/core/update/releaseSource.js";
 
 const { shell, version } = window.__NUVIO_VEGA_BUILD__;
 const key = "nuvio.vega.update.v1";
@@ -97,10 +98,11 @@ async function start() {
 async function download(update, { automatic, isBusy }) {
   if (isBusy?.() || !available) return;
   // Resolve the asset from the public stable channel, never a caller-provided URL.
-  const metadata = await fetch(
-    "https://api.github.com/repos/NuvioMedia/NuvioTVSmart/releases/latest",
-    { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(20000) }
-  );
+  const metadata = await fetch(latestReleaseApiUrl(), {
+    cache: "no-store",
+    credentials: "omit",
+    signal: AbortSignal.timeout(20000)
+  });
   if (!metadata.ok) throw Error("GitHub HTTP " + metadata.status);
   const release = await metadata.json();
   const asset = hasVegaPackage(release) ? packageFor(release, shell) : null;

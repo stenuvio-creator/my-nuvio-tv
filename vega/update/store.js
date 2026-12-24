@@ -1,7 +1,8 @@
 import JSZip from "jszip";
+import { RELEASE_DOWNLOAD_BASE } from "../../js/core/update/releaseSource.js";
 
 const MAX_SIZE = 12 * 1024 * 1024;
-const REPO = "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/";
+const REPO = RELEASE_DOWNLOAD_BASE;
 const VERSION = /^v?\d+\.\d+\.\d+$/;
 
 export function packageFor(release, shell) {

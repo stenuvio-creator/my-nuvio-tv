@@ -6,6 +6,7 @@ import {
   hasVegaPackage
 } from "../../js/core/update/appUpdateService.js";
 import { packageFor, verifiedArchive } from "../update/store.js";
+import { RELEASE_DOWNLOAD_BASE, releaseDownloadBase } from "../../js/core/update/releaseSource.js";
 
 const SHELL = "0123456789abcdef0123456789abcdef";
 const DIGEST = "sha256:" + "a".repeat(64);
@@ -14,8 +15,7 @@ function releaseAsset(overrides = {}) {
   const name = "NuvioTV-Vega-armv7-1.7.0.vpkg";
   return {
     name,
-    browser_download_url:
-      "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.7.0/" + name,
+    browser_download_url: releaseDownloadBase("1.7.0") + name,
     state: "uploaded",
     digest: "sha256:" + "b".repeat(64),
     size: 123,
@@ -34,7 +34,7 @@ function uiRelease({
   const name = `NuvioTV-Vega-UI-${tag.replace(/^v/, "")}-${shell}.zip`;
   const asset = {
     name,
-    browser_download_url: `https://github.com/NuvioMedia/NuvioTVSmart/releases/download/${tag}/${name}`,
+    browser_download_url: releaseDownloadBase(tag) + name,
     state: "uploaded",
     digest,
     size,
@@ -107,6 +107,7 @@ test("Vega update check attaches the verified UI package for the installed shell
 test("Vega UI package selection validates release, shell and checksum metadata", () => {
   const { release } = uiRelease();
   assert.equal(packageFor(release, SHELL).digest, DIGEST);
+  assert.equal(packageFor(release, SHELL).url.startsWith(RELEASE_DOWNLOAD_BASE), true);
   assert.equal(packageFor(release, "short"), null);
   assert.equal(packageFor({ ...release, draft: true }, SHELL), null);
   assert.equal(packageFor({ ...release, prerelease: true }, SHELL), null);

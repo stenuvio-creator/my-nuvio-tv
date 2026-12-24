@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "esbuild";
 import JSZip from "jszip";
+import { releaseDownloadBase } from "../../js/core/update/releaseSource.js";
 
 const SHELL = "0123456789abcdef0123456789abcdef";
 const TAG = "1.6.6";
@@ -39,7 +40,7 @@ async function makePackage({
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
   const digest = "sha256:" + Buffer.from(hash).toString("hex");
   const name = `NuvioTV-Vega-UI-${tag}-${shell}.zip`;
-  const url = "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/" + tag + "/" + name;
+  const url = releaseDownloadBase(tag) + name;
   const asset = {
     name,
     digest,
@@ -69,8 +70,7 @@ function vpkgAsset(tag) {
     digest: "sha256:" + "1".repeat(64),
     size: 123,
     state: "uploaded",
-    browser_download_url:
-      `https://github.com/NuvioMedia/NuvioTVSmart/releases/download/${tag}/` + name
+    browser_download_url: releaseDownloadBase(tag) + name
   };
 }
 
