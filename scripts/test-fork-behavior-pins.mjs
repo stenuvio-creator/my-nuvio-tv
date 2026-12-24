@@ -24,6 +24,16 @@ test("settings keeps the Custom menus entry", async () => {
     rows.includes('set("layout:menuEditor"'),
     "settingsForkRows.js lost the Custom menus action"
   );
+  const markup = await readSource("js/ui/screens/settings/settingsLayoutMarkup.js");
+  assert.ok(
+    markup.includes("settingsForkLayoutRowsHtml("),
+    "settingsLayoutMarkup.js lost the fork rows seam call"
+  );
+  const actions = await readSource("js/ui/screens/settings/settingsLayoutActions.js");
+  assert.ok(
+    actions.includes("registerSettingsForkActions("),
+    "settingsLayoutActions.js lost the fork actions seam call"
+  );
 });
 
 test("sidebar menu store is wired", async () => {
