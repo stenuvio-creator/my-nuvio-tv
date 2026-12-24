@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseWebosPackage } from "./appUpdateService.js";
+import { releaseDownloadBase } from "./releaseSource.js";
 import { hasHomebrewChannel, resolveHomebrewInstaller } from "./homebrewUpdateInstaller.js";
 
 const HASH = "ab".repeat(32);
@@ -13,7 +14,7 @@ const rooted = async () => ({ root: true });
 test("the package needs the exact asset, a checksum and an official URL", () => {
   const asset = {
     name: "NuvioTV-webOS-1.5.4.ipk",
-    browser_download_url: "https://github.com/NuvioMedia/NuvioWeb/releases/x.ipk",
+    browser_download_url: releaseDownloadBase("v1.5.4") + "NuvioTV-webOS-1.5.4.ipk",
     digest: `sha256:${HASH}`
   };
   const parse = (patch, tag = "v1.5.4") =>
