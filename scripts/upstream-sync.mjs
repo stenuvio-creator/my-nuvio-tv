@@ -8,7 +8,7 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 // Strict `v?MAJOR.MINOR.PATCH`: names like "nightly", "v0.1.0-rc1" or "0.2"
 // are not release version tags and are ignored.
