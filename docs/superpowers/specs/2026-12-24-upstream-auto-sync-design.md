@@ -1,7 +1,7 @@
 # Design: automatic upstream release sync and conflict-minimizing fork code
 
 Date: 2026-12-24
-Status: draft — awaiting builder check and human approval
+Status: draft — builder check done and answers folded in; awaiting human approval
 
 ## Intent and why
 
@@ -57,6 +57,10 @@ that **fork code is written so those merges stay mostly hands-off**.
   change the fork's `version` field**; upstream's version bumps merge as
   no-ops on that line (documented resolution rule: keep the fork's value).
   The fork keeps independent version numbers and bumps them deliberately.
+  Two existing safeties reinforce this: the release workflow only fires when
+  `version` actually changes, and pushes made with `GITHUB_TOKEN` do not
+  trigger other workflows at all. The rule stays regardless — defense in
+  depth if the push identity ever changes.
 - `main` is not branch-protected; the sync workflow can push with
   `GITHUB_TOKEN`.
 - The gate is the project's own: `npm run build` and `npm test` (883 tests).
@@ -95,7 +99,18 @@ sidebar items, routes) — one stable seam each, endless fork entries.
   committed as conflict markers on that branch (the conflict set is small and
   reviewable in the GitHub editor); a clean merge with a red gate is pushed as
   a normal merge commit on the branch with the failing output in the PR body.
-  `main` is never touched in either case.
+  `main` is never touched in either case. PRs are opened with `GITHUB_TOKEN`
+  (human's call), so GitHub runs no separate CI on them: the sync workflow
+  runs build, tests and the guard inline on the branch and mirrors the
+  outcome into the PR body. This needs the repo setting _Allow GitHub
+  Actions to create and approve pull requests_; no PAT or GitHub App
+  credential is kept.
+- **Conflict resolution** (human's call): the builder resolves every
+  conflict — fork features are preserved and re-applied onto upstream's new
+  structure; fork fixes to bugs upstream has since fixed its own way are
+  dropped. Every re-applied or dropped delta is listed for review, and the
+  resolved merge with a green gate is shown to the human before the next
+  fork release ships to the TV.
 - **Sync state**: derived from git (tags reachable from `main`); no marker
   files. Merge commit messages record the synced tag
   (`sync: upstream <tag>`).
@@ -117,16 +132,29 @@ sidebar items, routes) — one stable seam each, endless fork entries.
   4. A fork feature registers itself; it does not grow inline edits.
   5. Fork fixes to upstream bugs are written so they can be dropped when
      upstream fixes the same bug (small, localized, commented).
-- **Guard**: the sync workflow diffs the fork against the sync base and
-  reports upstream-owned files touched outside declared seams; a new entry in
-  that report fails the check until the seam list is consciously updated.
-  The seam list lives in the repo (data file) and is reviewed like code.
+- **Guard**: reports upstream-owned files touched outside declared seams.
+  It is blocking on fork-originated changes — its own CI check on the
+  pushes/PRs where fork code is written, i.e. review time, per goal 4 — and
+  informational inside the sync workflow, whose gate stays build + tests
+  only; its output is mirrored into sync PR bodies. The seam list lives in
+  the repo (data file), starts from a reviewed baseline of the fork's known
+  touches (update channel, Tizen identity, the seams below), and is
+  reviewed like code. It must never retroactively stall syncs.
+- **Release notes** (human's call): unchanged. Sync merges contribute their
+  commits to the notes the way any history does today; no release-notes
+  scripting is in scope.
 
 ## Milestones
 
-1. Catch-up merge to the newest upstream tag, conflicts resolved by hand,
-   gate green, fork release cut as usual. This validates the version rule on
-   a real merge.
+1. Catch-up merge to the newest upstream tag (1.8.1 today; `git merge-tree`
+   against that tag shows content conflicts in `router.js`,
+   `settingsLayoutMarkup.js`, `homeScreenMethods-04`, `homeScreenMethods-20`,
+   `homeScreenMethods-21`, `homeScreenHelpers-13`, `package.json`, plus
+   `test-webos-dev-mode-renewal.mjs` and `playbackBuffer.js` in other
+   conflict forms). Conflicts are resolved under the resolution policy, the
+   gate goes green, and the resolved merge is reviewed by the human before
+   the next fork release ships. This also validates the version rule on a
+   real merge.
 2. Sync workflow (sweep + dispatch, merge/PR behavior, version restore).
 3. Seam extraction for the known hot files + seam list + guard check +
    conventions doc.
@@ -141,7 +169,11 @@ run by hand once.
 - Shape of the seam modules and of the seam-list data file; which additional
   files (beyond the known hot set) deserve seams — decided from the catch-up
   merge's actual conflict list.
-- Guard implementation details (script name follows the existing
-  `scripts/test-*.mjs` family; runs where the design says).
+- Guard implementation details (standalone check — deliberately **not**
+  inside `npm test`, or it would become part of the sync gate).
+- Keeping upstream tags unambiguous: `origin` already carries upstream's
+  bare-semver tags (`1.5.4`–`1.7.0`) in the same namespace as the fork's
+  release tags (`1.7.1`); the sync tooling must tell synced upstream tags
+  apart (distinct fetch refspec, prefix, or merge-base test).
 - Cadence tuning (weekly default) and notification preferences on PR
   creation.
