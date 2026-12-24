@@ -166,6 +166,7 @@ const local = { allowCloudSync: false, syncRemote: false };
     for (const method of [
       "stopWebOsDtsAudioTranscode",
       "stopTizenDtsAudioTranscode",
+      "stopWebOsPlaybackBuffer",
       "stopWebOsPlaybackKeepAlive",
       "stopWebOsServiceKeepAlive",
       "stopProgressSaving",
