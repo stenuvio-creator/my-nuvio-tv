@@ -1,5 +1,5 @@
 import { renderCustomPosterSettings } from "./settingsCustomPosterSection.js";
-import { SidebarMenuStore } from "../../../data/local/sidebarMenuStore.js";
+import { settingsForkLayoutRowsHtml } from "./settingsForkRows.js";
 import * as internals from "./settingsScreenContext.js";
 
 // Android LayoutSettingsScreen: the same sections, rows, order and visibility rules.
@@ -173,7 +173,6 @@ export function renderLayoutMarkup(model) {
         `;
 
   const discoverEnabled = layout.discoverLocation !== "off";
-  const menuCount = SidebarMenuStore.get().menus.length;
   const sidebarBody = `
           <div class="settings-stack">
             ${this.renderToggleRow({
@@ -230,12 +229,7 @@ export function renderLayoutMarkup(model) {
               subtitle: t("layout_hide_calendar_sub"),
               checked: Boolean(layout.hideCalendar)
             })}
-            ${this.renderActionRow({
-              focusKey: "layout:menuEditor",
-              title: t("layout_custom_menus", {}, "Custom menus"),
-              subtitle: t("layout_custom_menus_sub", {}, "Build pages that group your addons"),
-              value: String(menuCount)
-            })}
+            ${settingsForkLayoutRowsHtml(this.renderActionRow.bind(this))}
           </div>
         `;
 

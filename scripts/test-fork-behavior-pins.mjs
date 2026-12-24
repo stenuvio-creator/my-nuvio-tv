@@ -18,15 +18,11 @@ test("router keeps the fork routes", async () => {
 });
 
 test("settings keeps the Custom menus entry", async () => {
-  const markup = await readSource("js/ui/screens/settings/settingsLayoutMarkup.js");
+  const rows = await readSource("js/ui/screens/settings/settingsForkRows.js");
+  assert.ok(rows.includes("layout:menuEditor"), "settingsForkRows.js lost the Custom menus row");
   assert.ok(
-    markup.includes("layout:menuEditor"),
-    "settingsLayoutMarkup.js lost the Custom menus row"
-  );
-  const actions = await readSource("js/ui/screens/settings/settingsLayoutActions.js");
-  assert.ok(
-    actions.includes('set("layout:menuEditor"'),
-    "settingsLayoutActions.js lost the Custom menus action"
+    rows.includes('set("layout:menuEditor"'),
+    "settingsForkRows.js lost the Custom menus action"
   );
 });
 
