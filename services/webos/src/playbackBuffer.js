@@ -389,7 +389,8 @@ function closeAllStreams(session) {
 
 function markSessionError(session, error) {
   if (session.stopped) return;
-  session.error = error instanceof Error ? error : new Error(String(error || "Playback buffer failed"));
+  session.error =
+    error instanceof Error ? error : new Error(String(error || "Playback buffer failed"));
   cancelUpstream(session);
   closeAllStreams(session);
   notifyWaiters(session);
@@ -514,12 +515,7 @@ function pumpUpstream(session) {
     }
     var pendingLength = session.pendingChunk.length - session.pendingOffset;
     var take = Math.min(pendingLength, pendingRoom);
-    var written = writeUpstreamData(
-      session,
-      session.pendingChunk,
-      session.pendingOffset,
-      take
-    );
+    var written = writeUpstreamData(session, session.pendingChunk, session.pendingOffset, take);
     if (!written || session.fallback || session.error || session.stopped) return;
     session.pendingOffset += written;
     if (session.pendingOffset >= session.pendingChunk.length) {
@@ -990,7 +986,12 @@ function createSession(options) {
   var parsed = parseHttpUrl(options.url, false);
   if (!parsed) throw new Error("Unsupported playback buffer source URL");
   if (isPlaylistUrl(options.url)) {
-    return { disabled: true, reason: "playlist", requestedMb: normalizeBufferMb(options.bufferMb), bufferMb: 0 };
+    return {
+      disabled: true,
+      reason: "playlist",
+      requestedMb: normalizeBufferMb(options.bufferMb),
+      bufferMb: 0
+    };
   }
   var requestedMb = normalizeBufferMb(options.bufferMb);
   if (!requestedMb) {
@@ -1001,7 +1002,9 @@ function createSession(options) {
     return { disabled: true, reason: "memory", requestedMb: requestedMb, bufferMb: 0 };
   }
   var fallbackParsed = parseHttpUrl(options.fallbackUrl, true);
-  var fallbackUrl = fallbackParsed ? String(options.fallbackUrl).trim() : String(options.url).trim();
+  var fallbackUrl = fallbackParsed
+    ? String(options.fallbackUrl).trim()
+    : String(options.url).trim();
   return createSessionWithConfig({
     url: String(options.url).trim(),
     fallbackUrl: fallbackUrl,
@@ -1081,13 +1084,7 @@ function waitForMeta(session) {
     var timer = null;
     function check() {
       if (settled) return;
-      if (
-        sessionMetaReady(session) ||
-        session.fallback ||
-        session.stopped ||
-        session.error ||
-        Date.now() - startedAt >= timeoutMs
-      ) {
+      if (sessionMetaReady(session) || session.fallback || session.stopped || session.error) {
         finish();
       }
     }
@@ -1098,9 +1095,15 @@ function waitForMeta(session) {
       session.waiters.delete(check);
       resolve();
     }
-    var startedAt = Date.now();
     session.waiters.add(check);
-    timer = setTimeout(check, timeoutMs);
+    // The timer is the budget expiring, not a condition: it must always settle.
+    // Re-checking wall-clock time here used to leave the waiter pending when the
+    // timer fired a fraction early of the Date.now() delta, stalling the startup
+    // fallback until some unrelated session event arrived.
+    timer = setTimeout(function () {
+      if (settled) return;
+      finish();
+    }, timeoutMs);
     check();
   });
 }
@@ -1297,8 +1300,20 @@ function serveLocal(session, req, res) {
       promotePrimary = true;
     }
     var needsRestart = start < session.lo || start > session.hi + SKIP_BYTES;
+    // A small range just past `hi + SKIP_BYTES` is normally worth waiting for,
+    // but only while the ring window can still slide toward it. When a paused
+    // consumer pins the eviction cursor the window stalls below the range and
+    // waiting would never complete: serve those probes through the direct
+    // pass-through instead so playback streams keep priority on the window.
+    var reachableHi = Math.max(session.hi, session.lo + session.capBytes);
+    var pinnedCursor = activeMinCursor(session);
+    if (pinnedCursor !== null) {
+      var slidLo = Math.max(session.lo, Math.min(pinnedCursor, session.hi) - HISTORY_BYTES);
+      reachableHi = Math.max(reachableHi, slidLo + session.capBytes);
+    }
+    var cannotWait = start >= session.hi && start + rangeLength > reachableHi;
     if (
-      needsRestart &&
+      (needsRestart || cannotWait) &&
       rangeLength <= SMALL_REQUEST_BYTES &&
       existingPrimary &&
       !existingPrimary.closed
