@@ -1,0 +1,174 @@
+name: Sync upstream releases
+
+# Weekly sweep for the newest upstream release tag not yet merged into main,
+# plus a manual dispatch. A clean merge that passes the build and test gate
+# lands on main directly; anything else (textual conflicts, a red gate) is
+# pushed as sync/upstream-<tag> and opened as a PR for the builder, who
+# resolves it under the resolution policy. PRs created with GITHUB_TOKEN get
+# no GitHub CI runs, so the gate output is mirrored into the PR body here.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Monday 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Two overlapping runs must never race their pushes to main.
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync upstream release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Upstream is read-only input: fetch its release tags into their own ref
+      # namespace so they never collide with the fork's own release tags.
+      - name: Add the upstream remote and fetch its release tags
+        run: |
+          git remote add upstream https://github.com/NuvioMedia/NuvioTVSmart.git
+          git fetch upstream '+refs/tags/*:refs/upstream-tags/*'
+
+      - name: Detect the newest unmerged upstream tag
+        id: detect
+        run: |
+          TAG=$(node scripts/upstream-sync.mjs detect)
+          if [ -z "$TAG" ]; then
+            echo "No upstream release tag is waiting to be synced."
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Upstream tag to sync: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create the sync branch and start the merge
+        if: steps.detect.outputs.tag != ''
+        id: merge
+        env:
+          TAG: ${{ steps.detect.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Capture the fork's version now: upstream bumps package.json's
+          # "version" with every release and the merge would take it with it.
+          echo "fork_version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          git switch -c "sync/upstream-${TAG}"
+          # --no-commit: the merge commits of this workflow are created with
+          # `git commit --no-verify` below and in the conflict step, because the
+          # prettier pre-commit hook rejects merged upstream files that are
+          # byte-identical to upstream's own unformatted blobs, and reformatting
+          # merged upstream files is prohibited. Ordinary commits keep the hook;
+          # --no-verify is only for these merge commits. The -m arguments seed
+          # the merge commit message (subject plus co-author trailer).
+          git merge --no-ff --no-commit "refs/upstream-tags/${TAG}" \
+            -m "sync: upstream ${TAG}" \
+            -m "Co-Authored-By: Claude Code <noreply@anthropic.com>" || true
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore the fork version and create the merge commit
+        if: steps.detect.outputs.tag != '' && steps.merge.outputs.conflict == 'false'
+        env:
+          FORK_VERSION: ${{ steps.merge.outputs.fork_version }}
+        run: |
+          # The version rule: the fork's version stays, so the sync push can
+          # never fire the release workflow.
+          node scripts/upstream-sync.mjs restore-version --version "$FORK_VERSION"
+          git add package.json
+          # Completes the pending merge with the message the merge step seeded;
+          # --no-verify for the same reason as there.
+          git commit --no-verify
+
+      - name: Run the build and test gate
+        id: gate
+        if: steps.detect.outputs.tag != '' && steps.merge.outputs.conflict == 'false'
+        run: |
+          # Captured with tee so the failure PR can carry the output inline: a
+          # PR created with GITHUB_TOKEN gets no GitHub CI runs. The installs
+          # run here too so a broken merged lockfile lands in the same capture.
+          set -o pipefail
+          {
+            npm ci
+            npm ci --prefix vega --ignore-scripts
+            npm run build && npm test
+          } 2>&1 | tee gate-output.txt
+
+      - name: Push the merge to main
+        # Explicit guard: a skipped gate (conflict path) does not stop later
+        # steps, so only a clean merge with a green gate may reach main.
+        if: steps.gate.outcome == 'success'
+        run: git push origin HEAD:main
+
+      - name: Push the sync branch and open a gate-failure PR
+        if: failure() && steps.gate.outcome == 'failure'
+        env:
+          TAG: ${{ steps.detect.outputs.tag }}
+        run: |
+          git push origin "sync/upstream-${TAG}"
+          {
+            echo "## sync: upstream ${TAG}"
+            echo
+            echo "The build and test gate failed on the merged tree; \`main\` is untouched."
+            echo
+            echo "Gate output (failures and summary; the full output is in this workflow run's log):"
+            echo
+            echo '```'
+            if grep -q '^not ok' gate-output.txt; then
+              # Test failures: every failure block plus the summary footer.
+              { grep -A 18 '^not ok' gate-output.txt; tail -n 12 gate-output.txt; } | tail -c 56000
+            else
+              # Install or build failure: no TAP output, keep the error tail.
+              tail -c 56000 gate-output.txt
+            fi
+            echo '```'
+          } > pr-body.md
+          gh pr create --base main --head "sync/upstream-${TAG}" --title "sync: upstream ${TAG}: gate red" --body-file pr-body.md
+
+      - name: Commit the conflict markers and open a PR
+        if: steps.detect.outputs.tag != '' && steps.merge.outputs.conflict == 'true'
+        env:
+          TAG: ${{ steps.detect.outputs.tag }}
+        run: |
+          CONFLICTS=$(git diff --name-only --diff-filter=U)
+          git add -A
+          # --no-verify: same as the clean merge commit — the merged upstream
+          # files must stay byte-identical to upstream's blobs.
+          git commit --no-verify
+          git push origin "sync/upstream-${TAG}"
+          {
+            echo "## sync: upstream ${TAG}"
+            echo
+            echo "The merge hit textual conflicts; they are committed as conflict markers on this branch and \`main\` is untouched."
+            echo
+            echo "Conflicting files:"
+            echo
+            while IFS= read -r file; do
+              [ -n "${file}" ] && echo "- \`${file}\`"
+            done <<< "${CONFLICTS}"
+            echo
+            echo "The builder resolves these under the resolution policy: fork features are preserved and re-applied onto upstream's new structure; fork fixes to bugs upstream has since fixed its own way are dropped (docs/superpowers/specs/2026-12-24-upstream-auto-sync-design.md)."
+            echo
+            echo "Gate: not run — the tree carries conflict markers; \`npm run build && npm test\` gates the resolved branch."
+          } > pr-body.md
+          gh pr create --base main --head "sync/upstream-${TAG}" --title "sync: upstream ${TAG}: conflicts" --body-file pr-body.md
